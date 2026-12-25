@@ -6,7 +6,7 @@
 <title>SiteChalu: free website check and repair</title>
 <meta name="description" content="Check free if your business website opens, is secure, or has been hacked. If it is broken, one engineer fixes it. Pay only after you see it working.">
 <meta name="theme-color" content="#ffc21a">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Khand:wght@600;700&family=Mukta:wght@400;600;700&display=swap">
 <style>
@@ -87,12 +87,12 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-betwee
       </div>
     </div>
     <div class="counter">
-      <form id="f" action="/api/check" method="get">
+      <form id="f" action="https://wa.me/917018805887" method="get">
         <label for="site">Your website address</label>
         <input id="site" name="site" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="yourhotel.com" required>
         <button id="go">Check free</button>
       </form>
-      <p id="msg" role="status">Takes up to 30 seconds. No sign-up.</p>
+      <p id="msg" role="status">Opens WhatsApp with your address filled in. I check it myself and reply.</p>
     </div>
   </div>
   <div class="step"></div>
@@ -129,7 +129,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-betwee
   <details><summary>I got a message from you. Why?</summary><p>I look at websites that businesses list publicly on the map. If one shows an error or a hacked page, I may write once to tell the owner. If you do not want to hear from me, ignore it or say no, and I will not write again.</p></details>
   <details><summary>My website works on my phone. Why does the check say it is broken?</summary><p>Your phone may be showing an old saved copy. Try mobile data, a private window or another phone. The check can also be wrong, so I confirm before quoting.</p></details>
   <details><summary>My domain has expired or someone else has it. Can you fix that?</summary><p>If it expired recently, you can often renew it with your provider, and I can guide you. If someone else has already bought it, I cannot get it back, and I will tell you so.</p></details>
-  <details><summary>Do you save the address I check?</summary><p>The checker keeps the result in memory for about a minute so that repeat checks are quick. It is not written to a file. The hosting company and Google Fonts, which supplies the lettering, handle normal connection details such as your IP address.</p></details>
+  <details><summary>Do you save the address I check?</summary><p>If you send it on WhatsApp, it stays in our chat. If you use the automatic checker, the result is kept in memory for about a minute and not written to a file. The hosting company and Google Fonts, which supplies the lettering, handle normal connection details such as your IP address.</p></details>
 </div></section>
 </main>
 <footer class="band" style="padding-block:26px"><div class="in"><span>SiteChalu, Varanasi</span><a href="https://wa.me/917018805887">WhatsApp +91 70188 05887</a></div></footer>
@@ -137,11 +137,15 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-betwee
 {
 const $=i=>document.getElementById(i),front=$('front'),msg=$('msg'),go=$('go');
 const tag={open:'Open',warn:'Open, with problems',shut:'Shut',unsure:'Could not tell'},word={bad:'Problem',warn:'Fix soon',unknown:'Not sure',good:'Fine'};
+// The automatic checker needs the server. On a plain page host the form opens WhatsApp instead.
+const auto=!location.hostname.endsWith('.github.io')&&location.protocol!=='file:';
+if(auto)msg.textContent='Takes up to 30 seconds. No sign-up.';
 const idle=msg.textContent;
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
   const site=$('site').value.trim();
   if(!site){$('site').value='';$('site').reportValidity();return}
+  if(!auto){window.open('https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, please check my website: ${site}`),'_blank','noopener');return}
   go.disabled=true;front.className='front busy';msg.textContent='Checking. A broken website can take 30 seconds to answer.';
   try{
     const r=await fetch('/api/check?site='+encodeURIComponent(site)),d=await r.json();
