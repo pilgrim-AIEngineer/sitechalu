@@ -8,12 +8,19 @@ const files = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/robots.txt': ['robots.txt', 'text/plain; charset=utf-8'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
+  '/sitemap.xml': ['sitemap.xml', 'application/xml; charset=utf-8'],
+  '/share.jpg': ['share.jpg', 'image/jpeg'],
+  '/anek-latin.woff2': ['anek-latin.woff2', 'font/woff2'],
+  '/font-licence.txt': ['font-licence.txt', 'text/plain; charset=utf-8'],
+  '/sample-report-en.pdf': ['sample-report-en.pdf', 'application/pdf'],
+  '/sample-report-en.jpg': ['sample-report-en.jpg', 'image/jpeg'],
+  '/sample-report-in.jpg': ['sample-report-in.jpg', 'image/jpeg'],
 };
 for (const k of Object.keys(files)) files[k].push(readFileSync(new URL(files[k][0], pub)));
 
 const safe = {
   'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY',
-  'content-security-policy': "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  'content-security-policy': "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
 };
 const json = (res, code, body, extra = {}) => { res.writeHead(code, { ...safe, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra }); res.end(JSON.stringify(body)); };
 
