@@ -1,5 +1,5 @@
 import http from 'node:http';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { BadInput, check } from './check.js';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -16,6 +16,7 @@ const files = {
   '/sample-report-en.jpg': ['sample-report-en.jpg', 'image/jpeg'],
   '/sample-report-in.jpg': ['sample-report-in.jpg', 'image/jpeg'],
 };
+for (const n of readdirSync(new URL('art/', pub))) if (n.endsWith('.webp')) files[`/art/${n}`] = [`art/${n}`, 'image/webp'];
 for (const k of Object.keys(files)) files[k].push(readFileSync(new URL(files[k][0], pub)));
 
 const safe = {
