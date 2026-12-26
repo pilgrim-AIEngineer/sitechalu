@@ -45,8 +45,9 @@ nav.day{color:var(--ink)}nav.day .btn{background:var(--ink);color:#fff}nav.solid
 .stage{position:relative;overflow:clip;min-height:100svh}
 .live .stage{position:sticky;top:0;height:100vh;height:100lvh}.live #scene{height:620vh}
 .sky,.sky canvas{position:absolute;inset:0;width:100%;height:100%}
-.sky{background:linear-gradient(#06161d,#123a47 52%,#7d4d45 65%,#0d2b36 66%,#06161d)}
-.sky::before{content:"";position:absolute;inset:0;opacity:var(--d,0);background:linear-gradient(#a9c8d3,#f6dfc9 45%,#ffc894 65%,#e9b995 66%,#a8bfc4)}
+.sky,.sky::before{background:#0b2a37 url(art/wide-00.webp) var(--bp,50% 100%)/var(--bs,cover) no-repeat}
+.sky::before{content:"";position:absolute;inset:0;opacity:var(--d,0);background-color:#c9cfc8;background-image:url(art/wide-13.webp)}
+@media(max-aspect-ratio:9/10){.sky{background-image:url(art/tall-00.webp)}.sky::before{background-image:url(art/tall-13.webp)}#sky2::before{background-image:url(art/tall-14.webp)}}
 .sky canvas{opacity:0;transition:opacity 900ms ease}.sky canvas.on{opacity:1}
 .lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
 .lines path{fill:none;stroke-width:1.5;stroke:var(--bad);transition:stroke 500ms ease,opacity 400ms ease;opacity:0}.lines circle{fill:var(--bad);transition:fill 500ms ease,opacity 400ms ease;opacity:0}
@@ -55,7 +56,7 @@ nav.day{color:var(--ink)}nav.day .btn{background:var(--ink);color:#fff}nav.solid
 .act p{font-size:clamp(18px,1.55vw,22px);line-height:1.45;margin-top:22px;max-width:31em;color:#d9e6ea}
 .live .act{position:absolute;left:0;top:0;bottom:0;width:min(53vw,800px);max-width:none;padding-block:84px 30px;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;will-change:opacity,transform}
 .live .act.first{opacity:1;visibility:visible}
-form{display:flex;gap:8px;margin-top:34px;max-width:540px;padding:7px;background:#ffffff1f;border:1px solid #ffffff4d;border-radius:18px}
+form{display:flex;gap:8px;margin-top:34px;max-width:540px;padding:7px;background:#0a2632d9;border:1px solid #ffffff59;border-radius:18px}
 form:focus-within{border-color:#fff}
 label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 input{flex:1;height:54px;padding:3px 16px 0;border:0;background:none;color:#fff;font:500 19px "Anek Latin",sans-serif;border-radius:12px;outline:0}
@@ -67,7 +68,7 @@ input::placeholder{color:#c3d3d8;opacity:1}
 .live .heads>:last-child,.live .fixing .heads>:first-child{opacity:0;transform:translateY(16px);transition:opacity 160ms ease,transform 160ms ease}.live .fixing .heads>:first-child{transform:translateY(-16px)}.live .fixing .heads>:last-child{opacity:1;transform:none;transition:opacity 380ms ease 170ms,transform 600ms var(--out) 170ms}
 .parts{margin-top:clamp(20px,3.4vh,38px);max-width:500px}
 .parts li{display:grid;grid-template-columns:104px 1fr;gap:16px;padding:clamp(9px,1.55vh,15px) 0;border-top:1px solid #ffffff2e;font-size:19px;line-height:1.3}
-.parts b{font-weight:600}.parts em,.parts i{font-style:normal}.parts em{color:var(--bad)}.parts i{color:var(--ok)}
+.parts b{font-weight:600}.parts em,.parts i{font-style:normal}.parts em{color:#ff9582}.parts i{color:#7cecc0}
 .live .parts span{display:grid}.live .parts em,.live .parts i{grid-area:1/1;transition:opacity 420ms ease,transform 520ms var(--out)}
 .live .parts li{transition:opacity 420ms ease;opacity:.42}.live .parts li.f{opacity:1}
 .live .parts em{opacity:0;transform:translateX(-10px)}.live .parts i{opacity:0;transform:translateY(10px)}
@@ -75,7 +76,7 @@ input::placeholder{color:#c3d3d8;opacity:1}
 .act .fine{font-size:15px;margin-top:16px;color:#b5c8ce}
 .act.last{color:var(--ink)}.act.last p{color:#17323c}.act.last .btn{margin-top:30px;align-self:start}
 html:not(.live) .act.last{color:#fff}html:not(.live) .act.last p{color:#d9e6ea}html:not(.live) .act.last .btn{background:#fff;color:var(--ink)}
-html:not(.live) .sky{background:linear-gradient(#06161d,#0f3341 60%,#6d4a46)}html:not(.live) .end .sky::before{opacity:1}
+html:not(.live) #sky{--bs:cover;--bp:50% 100%}html:not(.live) #sky::after{content:"";position:absolute;inset:0;background:#06161d99}html:not(.live) .end .sky::before{opacity:1}
 html:not(.live) :is(.parts em,.parts i){display:block}html:not(.live) .heads{gap:22px}
 @media(min-width:900px){html:not(.live) .stage{display:grid;grid-template-columns:1.15fr 1fr;padding-block:40px}html:not(.live) .act{grid-column:1}html:not(.live) .world{grid-column:2;grid-row:1/4;position:sticky;top:120px;height:600px}}
 
@@ -99,7 +100,7 @@ html:not(.live) :is(.parts em,.parts i){display:block}html:not(.live) .heads{gap
 .top{background:#5b1a2e;color:#fff;padding:12px 16px 10px;font:600 18px Georgia,serif}
 .copy{position:absolute;left:16px;right:16px;transition:transform 700ms var(--out)}.f .copy{transform:translateX(46px)}.x .copy{transform:none}.site .page:not(.x) .copy{transform:translateX(46px)}.site .page.x .copy{transform:none}
 .copy strong{display:block;font:600 23px/1.12 Georgia,serif;color:#4a1626;margin-bottom:6px}
-.pics>div{overflow:visible}.pic{position:absolute;border-radius:8px;overflow:hidden;background:#efe6d8;box-shadow:0 0 0 1px #0000001a}.pic svg{display:block;width:100%;height:100%}
+.pics>div{overflow:visible}.pic{position:absolute;border-radius:8px;overflow:hidden;background:#efe6d8;box-shadow:0 0 0 1px #0000001a}.pic>img{display:block;width:100%;height:100%;object-fit:cover}
 .gone{position:absolute;inset:0;background:#e6ddcf;display:grid;place-content:center;justify-items:center;gap:6px;color:#8a3021;font:500 13px "Anek Latin",sans-serif;clip-path:inset(0);transition:clip-path 900ms var(--io)}.x .gone{clip-path:inset(0 0 100% 0)}
 .keys>div{overflow:visible}.key{position:absolute;height:44px;border-radius:9px;display:grid;place-items:center;padding-top:2px;color:#fff;font:600 15px "Anek Latin",sans-serif;box-shadow:0 5px 14px #2a0b1433;transition:background-color 500ms ease,box-shadow 500ms ease}
 .live .site.open .lay{opacity:.62}.live .site.open .lay.f{opacity:1}
@@ -177,9 +178,9 @@ footer{background:var(--ink);color:#d9e6ea;padding:28px var(--gut);font-size:16p
     <div class="lay slab lock"><div><svg viewBox="0 0 100 100" fill="none"><path class="shk" d="M30 48V34a20 20 0 0 1 40 0v14" stroke="#fff" stroke-width="8" stroke-linecap="round"/><rect x="20" y="46" width="60" height="44" rx="9" fill="#fff"/><circle cx="50" cy="66" r="6" fill="#0d303d"/><path d="M50 68v9" stroke="#0d303d" stroke-width="5" stroke-linecap="round"/></svg></div><i class="ring" style="inset:-7px"></i></div>
     <div class="lay slab code"><div id="code"></div><i class="ring" style="inset:-7px"></i></div>
     <div class="lay slab page"><div><div class="bar"><span><b class="no">Not secure</b><b class="yes">hotelgangakinara</b></span></div><div class="top">Hotel Ganga Kinara</div><div class="copy" style="top:271px"><strong>Wake up beside the Ganga</strong>Twelve quiet rooms, two minutes from the ghat.</div></div><i class="ring" style="inset:-7px"></i></div>
-    <div class="lay pics"><div><div class="pic" style="left:16px;right:16px;top:100px;height:164px"><svg viewBox="0 0 268 164" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#f3a779"/><stop offset="1" stop-color="#ffe0b5"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#e2a27c"/><stop offset="1" stop-color="#59606f"/></linearGradient></defs><path fill="url(#a)" d="M0 0h268v104H0z"/><circle cx="186" cy="74" r="19" fill="#fff4d6"/><path fill="#7d4a56" d="M0 104V70h14V58l8-20 8 20v12h16V52l11-30 11 30v18h14v-9h22v14h20v29z"/><path fill="#5b3244" d="M0 104V84h40v-7h30v11h52v16z"/><path fill="url(#b)" d="M0 104h268v60H0z"/><path stroke="#fff1cf" stroke-width="2.5" stroke-linecap="round" d="M168 114h38M175 124h26M164 136h34M180 148h18"/><path fill="#33202c" d="M66 132q22 9 52 0l-6 9H74z"/></svg></div>
-      <div class="pic" style="left:16px;width:128px;top:441px;height:82px"><svg viewBox="0 0 128 84"><path fill="#d9b48f" d="M0 0h128v84H0z"/><path fill="#fff1d4" d="M78 8h38v38H78z"/><path stroke="#a5714d" stroke-width="3" d="M97 8v38M78 27h38"/><path fill="#7a2c3e" d="M8 52h84v24H8z"/><path fill="#fff" d="M12 40h28v14H12z"/><path fill="#5b1a2e" d="M8 76h6v8H8zm78 0h6v8h-6z"/></svg></div>
-      <div class="pic" style="right:16px;width:128px;top:441px;height:82px"><svg viewBox="0 0 128 84"><path fill="#38606b" d="M0 0h128v84H0z"/><path fill="#ffd9a4" d="M0 0h128v36H0z"/><circle cx="34" cy="25" r="9" fill="#fff6df"/><ellipse cx="76" cy="60" rx="38" ry="12" fill="#f4e6d2"/><ellipse cx="76" cy="56" rx="24" ry="7" fill="#c96a3a"/><path stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" d="M68 44q-4-6 0-12M80 44q-4-6 0-12"/></svg><div class="gone"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:24px;height:24px"><path d="M4 5h16v14H4zM5 20 20 4"/></svg>dining.jpg</div></div></div><i class="ring" style="right:10px;width:140px;top:435px;height:94px"></i></div>
+    <div class="lay pics"><div><div class="pic" style="left:16px;right:16px;top:100px;height:164px"><img src="art/terrace.webp" width="670" height="410" alt=""></div>
+      <div class="pic" style="left:16px;width:128px;top:441px;height:82px"><img src="art/room.webp" width="320" height="206" alt=""></div>
+      <div class="pic" style="right:16px;width:128px;top:441px;height:82px"><img src="art/dining.webp" width="320" height="206" alt=""><div class="gone"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:24px;height:24px"><path d="M4 5h16v14H4zM5 20 20 4"/></svg>dining.jpg</div></div></div><i class="ring" style="right:10px;width:140px;top:435px;height:94px"></i></div>
     <div class="lay keys"><div><div class="key" style="left:16px;width:86px;top:383px;background:#5b1a2e">Call</div><div class="key" style="left:110px;width:94px;top:383px;background:#0b7a43">WhatsApp</div><div class="key" style="left:212px;width:72px;top:383px;background:#8d3b25">Book</div></div><i class="ring" style="left:10px;width:98px;top:377px;height:56px"></i></div>
   </div></div>
   <section class="act work">
@@ -240,7 +241,7 @@ footer{background:var(--ink);color:#d9e6ea;padding:28px var(--gut);font-size:16p
 </div></section>
 <section class="end"><div class="sky" id="sky2"><canvas aria-hidden="true"></canvas></div><h2>Is your website running?</h2><p>Send me the address. The first look is free.</p><a class="btn" href="https://wa.me/917018805887?text=Hello%20Sumit%2C%20please%20check%20my%20website%3A%20" target="_blank" rel="noopener">Check my website</a></section>
 </main>
-<footer><div class="wrap"><span>SiteChalu, Varanasi</span><a href="https://wa.me/917018805887">WhatsApp +91 70188 05887</a></div></footer>
+<footer><div class="wrap"><span>SiteChalu, Varanasi. River and hotel pictures made with AI.</span><a href="https://wa.me/917018805887">WhatsApp +91 70188 05887</a></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i),root=document.documentElement,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -249,55 +250,61 @@ $('code').innerHTML=[70,52,84,60,40,76,58,88,46,66,80,54,72,0].map((w,i)=>w?`<u 
 $('never').querySelectorAll('li').forEach(l=>l.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>'));
 $('faq').querySelectorAll('summary').forEach(s=>s.insertAdjacentHTML('beforeend','<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v14M2 9h14"/></svg>'));
 
-/* River at dawn. d: 0 before sunrise, 1 after. */
-const FS=`precision highp float;uniform vec2 r;uniform float t,d,h,sx,ox;uniform vec2 o;
+/* River at dawn: real frames of one sunrise, blended by scroll position. The page only adds a little movement to the water.
+   hz: height of the waterline in the picture. sun: where it rises. boat: kept still while the water moves. */
+const ART={wide:{a:1133/720,hz:.262,sun:.785,boat:[.945,.195]},tall:{a:720/1754,hz:0.449,sun:.9,boat:[2,2]}},LAST=13,pics={};
+const shape=(w,h)=>w/h<.9?'tall':'wide',art=(k,i)=>`art/${k}-${String(i).padStart(2,'0')}.webp`;
+const photo=(k,i)=>pics[k+i]||(pics[k+i]=new Promise((ok,no)=>{const m=new Image;m.onload=()=>ok(window.createImageBitmap?createImageBitmap(m).catch(()=>m):m);m.onerror=no;m.src=art(k,i)}));
+// Where to hold the picture so the waterline sits at h and the frame is always covered. to: where across the screen the sun should be.
+const fit=(k,w,h,at,zoom=1,to=.5)=>{const P=ART[k],s=Math.max((1-at)/(1-P.hz),at/P.hz,w/h/P.a)*zoom,iw=s*P.a*h/w,half=.5/iw;return{s,iw,x:clamp(P.sun-(to-.5)/iw,half,1-half)}};
+const FS=`precision highp float;uniform sampler2D A,B;uniform vec2 r,boat;uniform vec4 v;uniform float t,m,hz,soft,dark;
 float H(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float N(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f.y);}
-float F(vec2 p){return N(p)*.55+N(p*2.1+7.)*.3+N(p*4.3+3.)*.15;}
-vec3 sky(vec2 p,float disc){float y=max(p.y,0.),x=p.x-sx;
- vec3 a=mix(vec3(.105,.235,.285),vec3(.018,.066,.09),1.-exp(-y*3.6));a+=vec3(.62,.27,.17)*exp(-y*11.)*exp(-x*x*.75)*.95;
- vec3 b=mix(vec3(1.,.735,.5),vec3(.985,.87,.76),1.-exp(-y*5.));b=mix(b,vec3(.60,.77,.835),smoothstep(.12,.95,y));
- vec3 c=mix(a,b,d);float cl=smoothstep(.5,.85,F(vec2(p.x*1.3+t*.006,y*7.)))*smoothstep(.02,.2,y)*smoothstep(.95,.35,y);
- c=mix(c,mix(a*1.35+vec3(.05,.025,.02),vec3(1.,.9,.82),d),cl*.5);
- vec2 s=vec2(x,p.y-mix(-.16,.25,d));float q=length(s);c=mix(c,vec3(1.,.9,.7),exp(-q*3.3)*.62*d);c=mix(c,vec3(1.,.965,.87),exp(-max(q-.07,0.)*13.)*.8*d);c=mix(c,vec3(1.,.992,.96),smoothstep(.074,.069,q)*smoothstep(0.,.35,d)*disc);
- return c;}
-void main(){vec2 u=gl_FragCoord.xy/r;vec2 p=vec2((u.x-.5)*r.x/r.y,u.y-h);vec3 c;
- if(p.y>0.){c=sky(p,1.);float g=.011+.012*F(vec2(p.x*9.,2.))+.006*N(vec2(p.x*60.,5.));vec3 bank=mix(vec3(.02,.06,.075),vec3(.56,.44,.41),d);c=mix(c,bank,smoothstep(g+.002,g-.002,p.y)*.88);
-  vec2 st=floor(gl_FragCoord.xy/2.);float sr=fract(sin(dot(st,vec2(12.9898,78.233)))*43758.5453);c+=step(.9991,sr)*(1.-d)*smoothstep(.1,.5,p.y)*.55*(.6+.4*sin(t*1.4+sr*9e5));}
- else{float k=-p.y,z=.16/(k+.012);vec2 w=vec2(p.x*z*4.2,z*7.);float a=F(w+vec2(t*.22,t*.5))-.5,b=F(w*1.9+vec2(-t*.3,t*.42)+9.)-.5;
-  float q=(a+b*.6);vec2 m=vec2(p.x+q*k*.55,k*1.05+q*k*1.1+.004);c=sky(m,0.)*mix(vec3(.62,.72,.76),vec3(.86,.9,.92),d);
-  float gl=smoothstep(.12,.34,q)*exp(-pow((p.x-sx)/(.05+k*.42),2.));c+=vec3(1.,.72,.45)*gl*mix(.16,.75,d)*smoothstep(0.,.03,k);
-  float ob=exp(-pow((p.x-ox+q*.12)/o.x,2.))*exp(-k*2.6)*o.y;c+=vec3(.95,.86,.76)*ob*(.35+q)*.34*(1.-d*.8);
-  c=mix(c,sky(vec2(p.x,.004),0.),exp(-k*46.)*.55);}
- c+=(H(gl_FragCoord.xy+fract(t))-.5)/170.;gl_FragColor=vec4(c,1.);}`;
-function river(host){
+void main(){vec2 u=gl_FragCoord.xy/r;vec2 q=vec2((u.x-.5)/v.y+v.x,(u.y-v.z)/v.w+hz);float k=hz-q.y;
+ if(k>0.){float z=1./(k+.035);vec2 w=vec2(q.x*z*2.6,z*5.);float n=N(w+vec2(t*.10,t*.42))+N(w*2.1+vec2(-t*.16,t*.55))*.5-.75;
+  float still=smoothstep(.055,.12,length((q-boat)*vec2(1.,1.7)));q+=vec2(.0032,.0058)*n*smoothstep(.004,.12,k)*still;}
+ vec3 c=mix(texture2D(A,vec2(q.x,1.-q.y)).rgb,texture2D(B,vec2(q.x,1.-q.y)).rgb,m);c=mix(c,vec3(.985,.93,.86),(soft>0.?soft*smoothstep(.85,.1,u.x):-soft*smoothstep(v.z+.03,v.z-.1,u.y))*.42);
+ c*=1.-abs(dark)*(dark>0.?smoothstep(.95,.5,u.x):smoothstep(v.z+.05,v.z-.05,u.y));
+ gl_FragColor=vec4(c+(H(gl_FragCoord.xy+fract(t))-.5)/140.,1.);}`;
+function river(host,order){
   const cv=host.querySelector('canvas'),gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});if(!gl)return null;
   const pr=gl.createProgram();for(const[k,s]of[[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'],[gl.FRAGMENT_SHADER,FS]]){const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);gl.attachShader(pr,x)}
   gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,'a');const at=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
-  const U=n=>gl.getUniformLocation(pr,n),u={r:U('r'),t:U('t'),d:U('d'),h:U('h'),sx:U('sx'),ox:U('ox'),o:U('o')};let q=1,slow=0,last=0;
-  const size=()=>{const w=host.clientWidth,H=host.clientHeight,s=Math.min(devicePixelRatio||1,1.5,Math.sqrt(1.1e6/(w*H)))*q;cv.width=Math.max(1,w*s|0);cv.height=Math.max(1,H*s|0);gl.viewport(0,0,cv.width,cv.height)};size();
-  return{size,draw(t,v){ // a slow phone gets a softer picture, not a slower page
-    if(last&&t-last>.034&&t-last<.4){if(++slow>14&&q>.35){q*=.72;slow=0;size()}}else if(slow)slow--;last=t;
-    gl.uniform2f(u.r,cv.width,cv.height);gl.uniform1f(u.t,t);gl.uniform1f(u.d,v.d);gl.uniform1f(u.h,v.h);gl.uniform1f(u.sx,v.sx);gl.uniform1f(u.ox,v.ox||0);gl.uniform2f(u.o,v.ow,v.os);gl.drawArrays(gl.TRIANGLES,0,3);cv.classList.add('on')}};
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const at=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
+  const u={};for(const n of['A','B','r','boat','v','t','m','hz','soft','dark'])u[n]=gl.getUniformLocation(pr,n);gl.uniform1i(u.A,0);gl.uniform1i(u.B,1);
+  let q=1,slow=0,last=0,kind='',tex=[];
+  const load=async k=>{for(const x of tex)x&&gl.deleteTexture(x);tex=[];kind=k;
+    for(const i of order(k)){let m;try{m=await photo(k,i)}catch{continue}if(kind!==k)return;await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));
+      const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,m);
+      for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);tex[i]=x}};
+  const size=()=>{const w=host.clientWidth,H=host.clientHeight,s=Math.min(devicePixelRatio||1,1.5,Math.sqrt(1.8e6/(w*H)))*q;cv.width=Math.max(1,w*s|0);cv.height=Math.max(1,H*s|0);gl.viewport(0,0,cv.width,cv.height);const k=shape(w,H);if(k!==kind)load(k)};size();
+  return{host,size,draw(t,o){ // a slow phone gets a softer picture, not a slower page
+    if(last&&t-last>.034&&t-last<.4){if(++slow>14&&q>.5){q*=.75;slow=0;size()}}else if(slow)slow--;last=t;
+    let a=Math.floor(o.f),b=Math.ceil(o.f);while(a>0&&!tex[a])a--;while(b<LAST&&!tex[b])b++;if(!tex[a])a=b;if(!tex[b])b=a;if(!tex[a])return;
+    const P=ART[kind],w=host.clientWidth,H=host.clientHeight,z=fit(kind,w,H,o.h,o.zoom,o.to);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[a]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[b]);
+    gl.uniform2f(u.r,cv.width,cv.height);gl.uniform2f(u.boat,...P.boat);gl.uniform4f(u.v,z.x,z.iw,o.h,z.s);gl.uniform1f(u.t,t);gl.uniform1f(u.m,a===b?0:clamp((o.f-a)/(b-a)));gl.uniform1f(u.hz,P.hz);gl.uniform1f(u.soft,o.soft||0);gl.uniform1f(u.dark,o.dark||0);gl.drawArrays(gl.TRIANGLES,0,3);cv.classList.add('on')}};
 }
+// The same picture as a plain background: first paint, reduced motion, and browsers without WebGL.
+const backdrop=(host,h,zoom,to)=>{const w=host.clientWidth,H=host.clientHeight;if(!w)return;const k=shape(w,H),P=ART[k],z=fit(k,w,H,h,zoom,to);
+  host.style.setProperty('--bs',`${z.iw*w}px ${z.s*H}px`);host.style.setProperty('--bp',`${w/2-z.x*z.iw*w}px ${H*(1-h)-(1-P.hz)*z.s*H}px`)};
 
 const scene=$('scene'),stage=$('top'),obj=$('obj'),lays=[...obj.children],rows=[...$('parts').children],acts=[...document.querySelectorAll('.act')],work=acts[1],nav=$('nav'),lines=$('lines');
 lines.innerHTML=rows.map(()=>'<g><path/><circle r="4"/></g>').join('');
 const wires=[...lines.children],PIN=[[-142,132],[-136,-168],[-157,-277],[-157,-277],[-157,-277]],FIND=[.24,.3,.36,.42,.48],FIX=[.6,.64,.68,.72,.76];
-let W,Hh,wide,cx,cy,big,room=[],ends=[],p=0,goal=0,mx=0,my=0,tx=0,ty=0,seen=true,seen2=false,raf=0,pageX=0,hz=.5,A=null,B=null;
+let W,Hh,wide,home,cy,big,room=[],ends=[],p=0,goal=0,mx=0,my=0,tx=0,ty=0,seen=true,seen2=false,raf=0,pageX=0,hz=.5,A=null,B=null;
 const measure=()=>{
   W=stage.clientWidth;Hh=stage.clientHeight;wide=W>=900;
-  cx=wide?Math.max(W*.735,W-430):W/2;cy=wide?Hh*.53:Hh*.29;
+  home=wide?Math.max(W*.735,W-430):W/2;cy=wide?Hh*.53:Hh*.29;
   big=wide?Math.min(Hh/700,W/1250,1.25):Math.min(Hh*.365/540,.74);
   if(!wide&&!still)room=acts.map(a=>{const y=a.firstElementChild.offsetTop,s=y-68;return{cy:66+s/2,big:clamp((s-10)/585,.12,W>600?1.05:.76),h:clamp(1-(y-4)/Hh,.3,.66)}});
   lines.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
   if(!still){const tf=work.style.transform;work.style.transform='none';const s=stage.getBoundingClientRect();ends=rows.map(r=>{const b=r.getBoundingClientRect();return[b.right-s.left+14,b.top-s.top+b.height/2]});work.style.transform=tf}
-  A&&A.size();B&&B.size();read();
+  A&&A.size();B&&B.size();backdrop($('sky'),wide?.262:room.length?room[0].h:.5);backdrop($('sky2'),.2);read();
 };
 const read=()=>{goal=clamp(scrollY/(scene.offsetHeight-Hh||1));const off=scrollY>(still?24:scene.offsetHeight-Hh+24);nav.classList.toggle('solid',off);nav.classList.toggle('day',off||!still&&goal>.86)};
 const place=(t)=>{
-  const up=ease(span(p,.13,.25)),back=ease(span(p,.8,.92)),o=up*(1-back),d=ease(span(p,.8,.95));
+  const up=ease(span(p,.13,.25)),back=ease(span(p,.8,.92)),o=up*(1-back),cx=home+(wide?back*Math.min(W*.1,W-home-190*big):0),d=ease(span(p,.8,.95)),glow=span(p,.5,.8)*(wide?3.4:2.4);
   if(!wide&&room.length){const w=k=>mix(mix(room[0][k],room[1][k],up),room[2][k],back);cy=w('cy');big=w('big');hz=w('h')}
   const bob=Math.sin(t*.9)*(1-o*.6)*(wide?7:4),rx=mix(7,55,o)-ty*5,ry=mix(mix(-27,-15,back),0,o)+tx*8,rz=mix(mix(3,0,back),-38,o),gap=mix(mix(24,9,back),wide?104:100,o),s=big*mix(1,wide?.83:.78,o),lift=o*gap*1.7*s*.8;
   const PX=1700,M=new DOMMatrix().translate(cx,cy+bob+lift).multiply(new DOMMatrix([1,0,0,0,0,1,0,0,0,0,1,-1/PX,0,0,0,1])).multiply(new DOMMatrix().rotateAxisAngle(1,0,0,rx).rotateAxisAngle(0,1,0,ry).rotateAxisAngle(0,0,1,rz).scale(s,s,s));
@@ -309,11 +316,11 @@ const place=(t)=>{
   const show=[1-span(p,.1,.15),Math.min(span(p,.17,.22),1-span(p,.8,.84)),span(p,.87,.94)];
   acts.forEach((a,i)=>{const v=show[i];a.style.opacity=v;a.style.visibility=v<.01?'hidden':'visible';a.style.transform=`translateY(${i?i===2||p<.5?(1-v)*34:(v-1)*34:(v-1)*50}px)`});
   root.style.setProperty('--d',d);
-  A&&A.draw(t,{d,h:wide?mix(.26,.1,o):hz,sx:(cx-(wide?262:118)*big-W/2)/Hh,ox:(cx-W/2)/Hh,ow:150*big/Hh+.05,os:1-o*.4});
+  A&&A.draw(t,{f:mix(glow,LAST,d),h:wide?mix(.262,.12,o):hz,zoom:wide?mix(1.02,1.34,back):mix(1,1.06,o),to:wide?mix(.8,.69,back):.62,soft:wide?d:-d,dark:(wide?1:-1)*(.12+.32*o)*(1-d)});
 };
 const tick=ms=>{
   const t=ms/1000;p+=(goal-p)*.11;if(Math.abs(goal-p)<.0004)p=goal;tx+=(mx-tx)*.06;ty+=(my-ty)*.06;
-  if(seen)place(t);if(seen2&&B)B.draw(t,{d:1,h:.18,sx:0,ow:.1,os:0});
+  if(seen)place(t);if(seen2&&B)B.draw(t,{f:shape(B.host.clientWidth,B.host.clientHeight)==='tall'?14:LAST,h:.2,to:.5});
   raf=(seen||seen2)&&!document.hidden?requestAnimationFrame(tick):0;
 };
 const wake=()=>{if(!raf&&!still)raf=requestAnimationFrame(tick)};
@@ -321,10 +328,10 @@ measure();addEventListener('resize',measure);document.fonts&&document.fonts.read
 addEventListener('scroll',()=>{read();wake()},{passive:true});document.addEventListener('visibilitychange',wake);
 if(still){lays.forEach((l,i)=>l.style.transform=`translateZ(${i}px)`);rows.forEach(r=>r.classList.add('f','x'));lays.forEach(l=>l.classList.add('x'));obj.classList.add('mended')}else p=goal,place(0);
 // Words first: the picture of the river starts after the page has painted.
-const start=()=>{if(still)return;A=river($('sky'));wake();setTimeout(()=>{B=B||river($('sky2'))},1200)};
+const start=()=>{if(still)return;A=river($('sky'),()=>[0,LAST,2,4,6,8,10,1,3,5,7,9,11,12]);wake()};
 const calm=()=>(window.requestIdleCallback||setTimeout)(start,{timeout:900});Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,4000))]).then(()=>document.readyState==='complete'?calm():addEventListener('load',calm,{once:true}));
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
-const eye=new IntersectionObserver(es=>{for(const e of es){if(e.target===scene)seen=e.isIntersecting;else{seen2=e.isIntersecting;if(seen2&&!B&&!still)B=river($('sky2'))}}wake()},{rootMargin:'120px'});eye.observe(scene);eye.observe($('sky2'));
+const eye=new IntersectionObserver(es=>{for(const e of es){if(e.target===scene)seen=e.isIntersecting;else{seen2=e.isIntersecting;if(seen2&&!B&&!still)B=river($('sky2'),k=>[k==='tall'?14:LAST])}}wake()},{rootMargin:'120px'});eye.observe(scene);eye.observe($('sky2'));
 if(!still){const ro=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.remove('wait');ro.unobserve(e.target)}},{rootMargin:'0px 0px -12% 0px'});document.querySelectorAll('.rise').forEach(x=>{if(x.getBoundingClientRect().top>innerHeight){x.classList.add('wait');ro.observe(x)}})}
 
 /* The automatic checker needs the server. On a plain page host the form opens WhatsApp instead. */
