@@ -82,8 +82,8 @@ html:not(.live) :is(.parts em,.parts i){display:block}html:not(.live) .heads{gap
 /* the website that comes apart */
 .world{position:relative;height:560px;pointer-events:none}
 .live .world{position:absolute;inset:0;height:auto}
-.site{position:absolute;left:50%;top:50%;width:300px;height:540px;margin:-270px 0 0 -150px;transform-style:preserve-3d;will-change:transform;font-size:14px;line-height:1.35;color:#3b1a22}
-.lay{position:absolute;inset:0;transform-style:preserve-3d;transition:opacity 500ms ease;border-radius:14px}
+.site{position:absolute;left:50%;top:50%;width:300px;height:540px;margin:-270px 0 0 -150px;font-size:14px;line-height:1.35;color:#3b1a22}
+.lay{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;transition:opacity 500ms ease;border-radius:14px}
 .lay>div{position:absolute;inset:0;border-radius:14px;overflow:hidden}
 .slab::before{content:"";position:absolute;inset:0;border-radius:14px;transform:translateZ(-9px);background:var(--edge)}
 .lock{--edge:#04141b}.lock>div{background:linear-gradient(150deg,#1d5061,#0d303d);color:#fff;display:grid;place-content:end start;padding:20px;box-shadow:inset 0 0 0 1px #ffffff38}
@@ -301,8 +301,8 @@ const place=(t)=>{
   if(!wide&&room.length){const w=k=>mix(mix(room[0][k],room[1][k],up),room[2][k],back);cy=w('cy');big=w('big');hz=w('h')}
   const bob=Math.sin(t*.9)*(1-o*.6)*(wide?7:4),rx=mix(7,55,o)-ty*5,ry=mix(mix(-27,-15,back),0,o)+tx*8,rz=mix(mix(3,0,back),-38,o),gap=mix(mix(24,9,back),wide?104:100,o),s=big*mix(1,wide?.83:.78,o),lift=o*gap*1.7*s*.8;
   const PX=1700,M=new DOMMatrix().translate(cx,cy+bob+lift).multiply(new DOMMatrix([1,0,0,0,0,1,0,0,0,0,1,-1/PX,0,0,0,1])).multiply(new DOMMatrix().rotateAxisAngle(1,0,0,rx).rotateAxisAngle(0,1,0,ry).rotateAxisAngle(0,0,1,rz).scale(s,s,s));
-  obj.style.transform=still?'':`translate(${cx-W/2}px,${cy-Hh/2+bob+lift}px) perspective(${PX}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale3d(${s},${s},${s})`;
-  const zs=i=>i*gap+(i===4?o*58:0);lays.forEach((l,i)=>{const k=4-i,f=p>FIND[k],x=p>FIX[k];l.style.transform=`translateZ(${zs(i).toFixed(2)}px)`;l.classList.toggle('f',f);l.classList.toggle('x',x);
+  const view=still?'':`translate(${cx-W/2}px,${cy-Hh/2+bob+lift}px) perspective(${PX}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale3d(${s},${s},${s}) `;
+  const zs=i=>i*gap+(i===4?o*58:0);lays.forEach((l,i)=>{const k=4-i,f=p>FIND[k],x=p>FIX[k];l.style.transform=view+`translateZ(${zs(i).toFixed(2)}px)`;l.classList.toggle('f',f);l.classList.toggle('x',x);
     rows[k].classList.toggle('f',f);rows[k].classList.toggle('x',x);wires[k].setAttribute('class',(f&&o>.6?'f ':'')+(x?'x':''));
     if(wide&&o>.02&&ends[k]){const q=M.transformPoint(new DOMPoint(PIN[k][0],PIN[k][1],zs(i))),X=q.x/q.w,Y=q.y/q.w,[a,b]=ends[k],_=k===2&&(pageX=X),n=Math.min(a+30+k*9,X-20),e=k<3&&k!==2?X-pageX+34:26;wires[k].firstChild.setAttribute('d',`M${a} ${b}H${n}L${X-e} ${Y}H${X}`);wires[k].lastChild.setAttribute('cx',X);wires[k].lastChild.setAttribute('cy',Y)}});
   obj.classList.toggle('open',o>.5);obj.classList.toggle('mended',p>FIX[4]);work.classList.toggle('fixing',p>.56);
