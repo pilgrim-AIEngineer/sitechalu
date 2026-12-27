@@ -120,6 +120,7 @@ html:not(.live) :is(.parts em,.parts i){display:block}html:not(.live) .heads{gap
 .buy{display:grid;justify-items:center;gap:18px;margin-top:clamp(36px,5vw,64px);text-align:center}
 .buy strong{font-size:clamp(58px,7vw,96px);line-height:.9;font-weight:600;font-stretch:112%;letter-spacing:-.04em}.buy p{color:var(--soft);max-width:32em}.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 28px}
 .mist{background:var(--mist)}
+.six{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(28px,4vw,64px);margin-top:clamp(44px,6vw,84px)}.six li{border-top:2px solid var(--ink);padding:20px 0 clamp(34px,4vw,56px)}.six p{color:var(--soft);font-size:17px;margin-top:6px}
 .rates{margin-top:clamp(40px,5vw,72px);border-top:2px solid var(--ink)}
 .rates li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:6px 32px;align-items:baseline;padding:clamp(20px,2.3vw,32px) 0;border-bottom:1px solid #c6d3d7}
 .rates b{font-size:clamp(23px,2.1vw,30px);font-weight:600;letter-spacing:-.015em;line-height:1.15}.rates p{color:var(--soft)}.rates i{font-style:normal;font-weight:600;font-size:clamp(25px,2.5vw,36px);line-height:1.1;letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rates small{font-size:17px;font-weight:500;letter-spacing:0;color:var(--soft)}
@@ -145,11 +146,11 @@ footer{background:var(--ink);color:#d9e6ea;padding:28px var(--gut);font-size:16p
  .act h2{font-size:clamp(28px,7.6vw,46px)}.act h1{font-size:clamp(37px,10.4vw,64px)}
  .parts{margin-top:14px;max-width:none}.parts li{font-size:17px;grid-template-columns:84px 1fr;padding:8px 0 6px;gap:10px}.act .fine{margin-top:8px}
  .exam{grid-template-columns:1fr}.exam .sheets{order:-1;width:min(100%,430px);margin-inline:auto}.exam ul,.exam ul:first-child{text-align:center;gap:26px}
- .duo{grid-template-columns:1fr}
+ .duo{grid-template-columns:1fr}.six{grid-template-columns:1fr 1fr}
 }
 @media(max-width:899px) and (max-height:720px){.act h1{font-size:clamp(31px,9.2vw,44px)}.act h2{font-size:clamp(25px,7vw,34px)}.act p{font-size:16.5px;margin-top:9px}form{margin-top:13px;padding:5px;border-radius:16px}input,form .btn{height:48px;min-height:48px}.act #msg{font-size:14.5px}.act.last .btn{margin-top:18px}
  .parts{margin-top:10px}.parts li{font-size:16px;padding:5px 0 3px;grid-template-columns:74px 1fr}.act .fine{margin-top:5px;font-size:14px}}
-@media(max-width:640px){.rates li{grid-template-columns:1fr auto;align-items:baseline}.rates p{grid-column:1/-1;grid-row:2}.rates li.wide{grid-template-columns:1fr}.rates li.wide p{grid-row:auto}.rates li.wide i{text-align:left}form .btn{padding-inline:18px}input{padding-inline:12px;font-size:17px}}
+@media(max-width:640px){.six{grid-template-columns:1fr}.six li{border-top-width:1px;padding:16px 0 22px}.rates li{grid-template-columns:1fr auto;align-items:baseline}.rates p{grid-column:1/-1;grid-row:2}.rates li.wide{grid-template-columns:1fr}.rates li.wide p{grid-row:auto}.rates li.wide i{text-align:left}form .btn{padding-inline:18px}input{padding-inline:12px;font-size:17px}}
 @media(max-height:700px) and (min-width:900px){h1{font-size:clamp(40px,4.6vw,60px)}.act h2{font-size:clamp(30px,3.4vw,44px)}form{margin-top:20px}.parts li{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -157,7 +158,7 @@ footer{background:var(--ink);color:#d9e6ea;padding:28px var(--gut);font-size:16p
 <body>
 <nav id="nav"><div class="wrap">
   <a class="mark" href="#top"><svg viewBox="8 16 48 44" aria-hidden="true"><path d="M16 36a16 16 0 0 1 32 0z" fill="#ff9d5c"/><path d="M10 42h44M19 49h26M27 56h10" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>SiteChalu</a>
-  <a href="#test">Website test</a><a href="#cost">Prices</a><a href="#me">Who does the work</a>
+  <a href="#test">Website test</a><a href="#audit">Full audit</a><a href="#cost">Prices</a><a href="#me">Who does the work</a>
   <a class="btn" href="https://wa.me/917018805887" target="_blank" rel="noopener">WhatsApp</a>
 </div></nav>
 <header id="scene"><div class="stage" id="top">
@@ -213,10 +214,25 @@ footer{background:var(--ink);color:#d9e6ea;padding:28px var(--gut);font-size:16p
     <div class="row"><a class="link" href="sample-report-en.pdf">Read the sample report</a></div>
     <p style="font-size:16px">The sample is a made-up hotel. I check from the outside and send nothing through your forms unless you say so.</p></div>
 </div></section>
-<section class="sec mist" id="cost"><div class="wrap">
+<section class="sec mist" id="audit"><div class="wrap">
+  <div class="head rise"><h2>Built with AI, or in a hurry? Have it tested properly</h2><p>A site can look finished and still lose customers. The full audit covers the whole website, not only the main pages. I check every finding by hand and write out the fix.</p></div>
+  <ul class="six rise">
+    <li><h3>What the builder left behind</h3><p>The tool's name in place of yours, made-up contacts, pages that look empty in WhatsApp previews</p></li>
+    <li><h3>Every form, filled in</h3><p>Wrong numbers, past dates and failed messages, tried with sending switched off</p></li>
+    <li><h3>You beside two rivals</h3><p>What people find in search, and which pages your rivals have that you do not</p></li>
+    <li><h3>Safety from the outside</h3><p>Private files left open, old code with known holes, fake email in your name</p></li>
+    <li><h3>Fixes ready to paste</h3><p>New page names, descriptions, messages and code for your developer</p></li>
+    <li><h3>A plan in order</h3><p>What to fix this week, what can wait, and who should do it</p></li>
+  </ul>
+  <div class="buy rise" style="margin-top:clamp(12px,2vw,24px)"><strong>₹4,999</strong><p>One website or app, up to 30 public pages. After your fixes I check it a second time, within 30 days. If you already bought the ₹999 test, I take that off.</p>
+    <a class="btn" href="https://wa.me/917018805887?text=Hello%20Sumit%2C%20I%20would%20like%20the%20full%20audit%20for%3A%20" target="_blank" rel="noopener">Ask for a full audit</a>
+    <p style="font-size:16px">You see the first page of the report before you pay. Pages behind a login, payments and OTP are not part of it.</p></div>
+</div></section>
+<section class="sec" id="cost"><div class="wrap">
   <div class="head rise"><h2>What it costs</h2></div>
   <ul class="rates rise">
     <li><b>Website test</b><p>Up to 12 pages checked, with a full written report</p><i>₹999</i></li>
+    <li><b>Full audit</b><p>Up to 30 pages, every finding checked by hand, fixes ready to paste, and a second check</p><i>₹4,999</i></li>
     <li><b>Security warning</b><p>Expired or wrong certificate, "Not secure" message</p><i>₹1,500</i></li>
     <li><b>Error or blank page</b><p>"Critical error", server errors, database errors, site will not open</p><i>₹2,500</i></li>
     <li class="wide"><b>Hacked website</b><p>Gambling pages, strange links, unknown users. Cleaned, updated and passwords changed</p><i>₹6,000 to ₹10,000</i></li>
@@ -224,12 +240,12 @@ footer{background:var(--ink);color:#d9e6ea;padding:28px var(--gut);font-size:16p
   </ul>
   <p class="note">Your fixed price is agreed before I start. Hosting or domain renewals are paid by you directly to your provider, never through me.</p>
 </div></section>
-<section class="sec" id="me"><div class="wrap duo">
+<section class="sec mist" id="me"><div class="wrap duo">
   <div class="rise"><h2>One engineer, not a call centre</h2><p>I am Sumit Kumar Singh, a software engineer in Varanasi with a B.Tech in Computer Science from NIT Hamirpur. You talk to the person who does the work, in Hindi or English.</p>
     <a class="btn" href="https://wa.me/917018805887?text=Hello%20Sumit%2C%20please%20check%20my%20website%3A%20" target="_blank" rel="noopener">WhatsApp +91 70188 05887</a></div>
   <div class="rise"><h3>What I will never ask for</h3><ul class="never" id="never"><li>Your bank details, card or UPI PIN</li><li>An OTP</li><li>Money before you see the website working</li><li>Your main password, if a separate login can be made</li></ul></div>
 </div></section>
-<section class="sec mist"><div class="wrap">
+<section class="sec"><div class="wrap">
   <div class="head rise"><h2>Before you ask</h2></div>
   <div class="ask" id="faq">
   <details><summary>I got a message from you. Why?</summary><p>I look at websites that businesses list publicly on the map. If one shows an error or a hacked page, I may write once to tell the owner. If you do not want to hear from me, ignore it or say no, and I will not write again.</p></details>
