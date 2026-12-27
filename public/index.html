@@ -351,7 +351,7 @@ const eye=new IntersectionObserver(es=>{for(const e of es){if(e.target===scene)s
 if(!still){const ro=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.remove('wait');ro.unobserve(e.target)}},{rootMargin:'0px 0px -12% 0px'});document.querySelectorAll('.rise').forEach(x=>{if(x.getBoundingClientRect().top>innerHeight){x.classList.add('wait');ro.observe(x)}})}
 
 /* The automatic checker needs the server. On a plain page host the form opens WhatsApp instead. */
-const msg=$('msg'),go=$('go'),word={bad:'Problem',warn:'Fix soon',unknown:'Not sure',good:'Fine'},auto=!location.hostname.endsWith('.github.io')&&location.protocol!=='file:';
+const msg=$('msg'),go=$('go'),word={bad:'Problem',warn:'Fix soon',unknown:'Not sure',tip:'Idea',good:'Fine'},auto=!location.hostname.endsWith('.github.io')&&location.protocol!=='file:';
 if(auto)msg.textContent='Takes up to 30 seconds. No sign-up.';
 const idle=msg.textContent;
 $('f').addEventListener('submit',async e=>{
@@ -361,7 +361,7 @@ $('f').addEventListener('submit',async e=>{
   try{const r=await fetch('/api/check?site='+encodeURIComponent(site)),d=await r.json();if(!r.ok)throw new Error(d.error||'The check failed. Please try again.');
     $('host').textContent=d.host;$('list').replaceChildren(...d.findings.map(f=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=word[f.level];li.append(b,f.say);return li}));
     $('ask').style.display=d.verdict==='open'?'none':'';$('ask').href='https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, SiteChalu checked ${d.host} and said: ${d.findings[0].say} Please have a look.`);
-    msg.textContent=d.verdict==='open'?'Nothing wrong found on your home page.':'Done. See the result below.';$('result').hidden=false;$('result').focus({preventScroll:true});
+    msg.textContent=d.verdict==='open'?(d.findings.some(f=>f.level==='tip')?'No fault found on your home page. A few ideas are below.':'No fault found on your home page.'):'Done. See the result below.';$('result').hidden=false;$('result').focus({preventScroll:true});
   }catch(x){msg.textContent=x instanceof TypeError||x instanceof SyntaxError?'Could not reach the checker. Check your internet and try again.':x.message}
   go.disabled=false;
 });

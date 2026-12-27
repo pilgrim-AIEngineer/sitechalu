@@ -4,6 +4,7 @@ import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
 import { domainToASCII } from 'node:url';
+import { scan } from './scan.js';
 
 const MAX_BYTES = 600_000;
 const HOP_MS = 22_000; // Cloudflare needs about 20 s to report that a hosting server is unreachable
@@ -91,7 +92,7 @@ async function visit(start, deadline) {
     if (r.status >= 300 && r.status < 400 && r.location) {
       let next;
       try { next = new URL(r.location, url); parseHost(next.hostname); } catch { throw Object.assign(new Error('redirect'), { kind: 'redirect' }); }
-      if (!/^https?:$/.test(next.protocol) || next.port) throw Object.assign(new Error('redirect'), { kind: 'redirect' });
+      if (!/^https?:$/.test(next.protocol) || next.port || next.username || next.password) throw Object.assign(new Error('redirect'), { kind: 'redirect' });
       url = next; continue;
     }
     return { ...r, tls, url };
@@ -99,19 +100,12 @@ async function visit(start, deadline) {
   throw Object.assign(new Error('loop'), { kind: 'loop' });
 }
 
-const entities = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'", '#039': "'" };
-export function readable(html) {
-  return html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|noscript|head|template|svg)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/<[^>]+>/g, ' ')
-    .replace(/&(#?\w+);/g, (m, k) => entities[k] ?? m).replace(/\s+/g, ' ').trim();
-}
-
 const GAMBLING = /\b(slot gacor|gacor|togel|slot88|maxwin|1xbet|mostbet|pin-?up casino|online casinos?|casino online|situs judi|judi online|toto macau|bandar slot)\b/gi;
 
 // bad: visitors are being lost now. warn: worth fixing. good: fine.
 export function judge(page) {
   const { status, body, ms, tls, startedSecure } = page;
-  const title = (body.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? '').replace(/\s+/g, ' ').trim();
-  const text = readable(body); const head = text.slice(0, 1500); const f = [];
+  const seen = scan(body), { title, text } = seen; const head = text.slice(0, 1500); const f = [];
   const add = (level, id, say) => f.push({ level, id, say });
 
   const bad = tls.find((t) => !t.ok);
@@ -153,8 +147,8 @@ export function judge(page) {
   GAMBLING.lastIndex = 0;
 
   if (!broken && status < 400) {
-    if (/<meta[^>]+name\s*=\s*["']?viewport/i.test(body)) add('good', 'phone', 'The page is set up for phones.');
-    else add('warn', 'phone', 'The page is not set up for phones. Text may be tiny on a mobile.');
+    if (seen.meta('viewport') !== null) add('good', 'phone', 'The page is set up for phones.');
+    else if (!page.cut && text.length > 60) add('warn', 'phone', 'The page is not set up for phones. Text may be tiny on a mobile.');
     if (ms > 4000) add('warn', 'speed', `Your server took ${(ms / 1000).toFixed(1)} seconds to answer. Many visitors will not wait.`);
     else add('good', 'speed', `Your server answered in ${(ms / 1000).toFixed(1)} seconds.`);
   }

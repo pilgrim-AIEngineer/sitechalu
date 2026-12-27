@@ -1,0 +1,62 @@
+// The same check, run at Cloudflare. Pages are served by Cloudflare itself; only /api/check reaches this code.
+// Nothing about a visitor or a checked address is stored, except the answer for one minute.
+import { BadInput, isPublic, judge, parseHost } from './check.js';
+import { more } from './more.js';
+
+const MAX = 500_000, AGENT = 'Mozilla/5.0 (compatible; SiteChalu-check/1.0; +https://pilgrim-aiengineer.github.io/sitechalu/)';
+const say = (code, body, extra = {}) => new Response(JSON.stringify(body), { status: code, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra } });
+const fault = (kind) => Object.assign(new Error(kind), { kind });
+
+// Asked over the web, because a name may point at a private address, or at nothing.
+export async function lookup(host, get = fetch) {
+  const one = async (type, n) => { const r = await get(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${type}`, { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(6000) }), d = await r.json(); if (![0, 3].includes(d.Status)) throw fault('ourside'); return { status: d.Status, ips: (d.Answer ?? []).filter((a) => a.type === n).map((a) => a.data) }; };
+  let a, b; try { [a, b] = await Promise.all([one('A', 1), one('AAAA', 28)]); } catch { throw fault('ourside'); }
+  const ips = [...a.ips, ...b.ips]; if (!ips.length) throw fault(a.status === 3 ? 'nodomain' : 'noaddress'); if (!ips.every(isPublic)) throw fault('private');
+}
+async function read(res) {
+  if (!res.body) return { body: '', cut: false }; const r = res.body.getReader(), parts = []; let size = 0;
+  while (size < MAX) { const { done, value } = await r.read(); if (done) break; parts.push(value); size += value.length; } r.cancel().catch(() => {});
+  const all = new Uint8Array(size); let at = 0; for (const p of parts) { all.set(p, at); at += p.length; } return { body: new TextDecoder().decode(all), cut: size >= MAX };
+}
+async function visit(start, own, get) {
+  let url = new URL(start); const tls = [];
+  for (let i = 0; i < 6; i++) {
+    if (url.hostname === own) throw fault('redirect'); await lookup(url.hostname, get); const t0 = Date.now(), secure = url.protocol === 'https:'; let res;
+    try { res = await get(url.href, { redirect: 'manual', headers: { 'user-agent': AGENT, accept: 'text/html,*/*;q=0.5' }, signal: AbortSignal.timeout(20_000) }); } catch (e) { throw fault(/timeout|abort/i.test(e?.name + e?.message) ? 'timeout' : secure && /certificate|tls|ssl/i.test(e?.message) ? 'certificate' : 'connect'); }
+    // 525 and 526 are Cloudflare's own words for "the certificate did not hold".
+    if (secure && [525, 526].includes(res.status)) { res.body?.cancel().catch(() => {}); throw fault('certificate'); } if (secure) tls.push({ ok: true, error: '', until: null });
+    const to = res.headers.get('location'); if (res.status >= 300 && res.status < 400 && to) { let next; try { next = new URL(to, url); parseHost(next.hostname); } catch { throw fault('redirect'); } if (!/^https?:$/.test(next.protocol) || next.port || next.username || next.password) throw fault('redirect'); res.body?.cancel().catch(() => {}); url = next; continue; }
+    const ms = Date.now() - t0, type = res.headers.get('content-type') ?? 'text/html'; return { status: res.status, ms, tls, url, ...(/html|text\/plain/i.test(type) ? await read(res) : { body: '', cut: false }), type };
+  }
+  throw fault('loop');
+}
+const SHUT = { private: 'That address points inside a private network, so visitors cannot reach it.', nodomain: 'This address does not exist. The domain may have expired, or there is a spelling mistake.', noaddress: 'The domain exists but is not connected to any website.' };
+const UNSURE = { ourside: 'We could not look up this address just now. This says nothing about your site. Please try again.', loop: 'The website kept sending our checker from page to page. Please open it yourself to see if visitors get through.', redirect: 'The website sends visitors to an address we cannot follow. Please open it yourself.', timeout: 'The website did not answer in time. Try again in a minute; if it repeats, visitors are waiting too.', connect: 'We could not connect to the website. Try again in a minute; if it repeats, your site may be down.' };
+
+export async function check(raw, { own = '', get = fetch } = {}) {
+  const host = parseHost(raw); if (host === own) throw new BadInput('That is this website. Type the address of yours.');
+  const attempt = async (h) => { try { return { ...(await visit(`https://${h}/`, own, get)), startedSecure: true }; } catch (e) { if (!['certificate', 'connect', 'timeout'].includes(e.kind)) throw e; let p; try { p = await visit(`http://${h}/`, own, get); } catch (e2) { throw e2.kind && e2.kind !== 'certificate' ? e2 : e; } return { ...p, startedSecure: false, badCert: e.kind === 'certificate' }; } };
+  let page, first; try { page = await attempt(host); } catch (e) { first = e; }
+  if (!page && ['nodomain', 'noaddress'].includes(first.kind)) { const other = host.startsWith('www.') ? host.slice(4) : `www.${host}`; try { page = await attempt(other); page.only = other; } catch { /* keep the first answer */ } }
+  if (!page) { const k = first.kind ?? 'connect'; return k === 'certificate' ? { host, verdict: 'warn', findings: [{ level: 'warn', id: 'certificate', say: 'The security certificate is not accepted. Many visitors will see a warning page before your website.' }] } : SHUT[k] ? { host, verdict: 'shut', findings: [{ level: 'bad', id: 'opens', say: SHUT[k] }] } : { host, verdict: 'unsure', findings: [{ level: 'unknown', id: 'opens', say: UNSURE[k] ?? UNSURE.connect }] }; }
+  // One slow answer can be bad luck, so a slow site is timed once more and gets the better of the two.
+  if (page.ms > 4000 && page.status < 400) try { page.ms = Math.min(page.ms, (await visit(page.url.href, own, get)).ms); } catch { /* keep the first time */ }
+  let findings = judge(page); const opens = findings.find((f) => f.id === 'opens');
+  if (page.badCert) findings = findings.filter((f) => f.id !== 'certificate').concat({ level: 'warn', id: 'certificate', say: 'The security certificate is not accepted. Many visitors will see a warning page before your website.' });
+  if (page.only) findings.push({ level: 'warn', id: 'www', say: `${host} does not work, only ${page.only} does. People who type the other one see an error.` });
+  if (opens?.level === 'good' && /html/i.test(page.type) && page.body.length > 200) findings.push(...more(page.body, { cut: page.cut }));
+  const rank = { bad: 0, warn: 1, unknown: 2, tip: 3, good: 4 }; findings.sort((a, b) => rank[a.level] - rank[b.level]); const has = (l) => findings.some((f) => f.level === l);
+  return { host, verdict: has('bad') ? 'shut' : has('unknown') ? 'unsure' : has('warn') ? 'warn' : 'open', findings };
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url); if (url.pathname !== '/api/check') return env.ASSETS ? env.ASSETS.fetch(req) : say(404, { error: 'Not found' });
+    if (req.method !== 'GET') return say(405, { error: 'Method not allowed' }, { allow: 'GET' }); if (/^(cross-site|same-site)$/.test(req.headers.get('sec-fetch-site') ?? '')) return say(403, { error: 'Please use the form on our own page.' });
+    const who = req.headers.get('cf-connecting-ip') ?? 'local'; const room = env.LIMIT ? await env.LIMIT.limit({ key: who }).catch(() => ({ success: true })) : { success: true }; if (!room.success) return say(429, { error: 'Too many checks just now. Please try again in a minute.' }, { 'retry-after': '60' });
+    try {
+      const host = parseHost(url.searchParams.get('site')), key = new Request(`https://cache.local/check/${host}`), old = await caches.default.match(key).catch(() => null); if (old) return say(200, await old.json());
+      const r = await check(host, { own: url.hostname }); if (r.verdict !== 'unsure') ctx.waitUntil(caches.default.put(key, new Response(JSON.stringify(r), { headers: { 'cache-control': 'max-age=60' } })).catch(() => {})); return say(200, r);
+    } catch (e) { if (e instanceof BadInput) return say(400, { error: e.message }); console.error('check failed:', e?.name); return say(500, { error: 'The check failed on our side. Please try again.' }); }
+  },
+};
