@@ -5,6 +5,8 @@ import { more } from './more.js';
 
 const MAX = 500_000, AGENT = 'Mozilla/5.0 (compatible; Ewoosh-check/1.0; +https://ewoosh.site/)';
 const say = (code, body, extra = {}) => new Response(JSON.stringify(body), { status: code, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra } });
+// A worker cannot open its own addresses, so it must not judge them.
+const mine = (host, own) => host === own || /(^|\.)ewoosh\.site$|(^|\.)sitechalu\.workers\.dev$/.test(host);
 const fault = (kind) => Object.assign(new Error(kind), { kind });
 
 // Asked over the web, because a name may point at a private address, or at nothing.
@@ -21,7 +23,7 @@ async function read(res) {
 async function visit(start, own, get) {
   let url = new URL(start); const tls = [];
   for (let i = 0; i < 6; i++) {
-    if (url.hostname === own) throw fault('redirect'); await lookup(url.hostname, get); const t0 = Date.now(), secure = url.protocol === 'https:'; let res;
+    if (mine(url.hostname, own)) throw fault('redirect'); await lookup(url.hostname, get); const t0 = Date.now(), secure = url.protocol === 'https:'; let res;
     try { res = await get(url.href, { redirect: 'manual', headers: { 'user-agent': AGENT, accept: 'text/html,*/*;q=0.5' }, signal: AbortSignal.timeout(20_000) }); } catch (e) { throw fault(/timeout|abort/i.test(e?.name + e?.message) ? 'timeout' : secure && /certificate|tls|ssl/i.test(e?.message) ? 'certificate' : 'connect'); }
     // 525 and 526 are Cloudflare's own words for "the certificate did not hold".
     if (secure && [525, 526].includes(res.status)) { res.body?.cancel().catch(() => {}); throw fault('certificate'); } if (secure) tls.push({ ok: true, error: '', until: null });
@@ -34,7 +36,7 @@ const SHUT = { private: 'That address points inside a private network, so visito
 const UNSURE = { ourside: 'We could not look up this address just now. This says nothing about your site. Please try again.', loop: 'The website kept sending our checker from page to page. Please open it yourself to see if visitors get through.', redirect: 'The website sends visitors to an address we cannot follow. Please open it yourself.', timeout: 'The website did not answer in time. Try again in a minute; if it repeats, visitors are waiting too.', connect: 'We could not connect to the website. Try again in a minute; if it repeats, your site may be down.' };
 
 export async function check(raw, { own = '', get = fetch } = {}) {
-  const host = parseHost(raw); if (host === own) throw new BadInput('That is this website. Type the address of yours.');
+  const host = parseHost(raw); if (mine(host, own)) throw new BadInput('That is this website. Type the address of yours.');
   const attempt = async (h) => { try { return { ...(await visit(`https://${h}/`, own, get)), startedSecure: true }; } catch (e) { if (!['certificate', 'connect', 'timeout'].includes(e.kind)) throw e; let p; try { p = await visit(`http://${h}/`, own, get); } catch (e2) { throw e2.kind && e2.kind !== 'certificate' ? e2 : e; } return { ...p, startedSecure: false, badCert: e.kind === 'certificate' }; } };
   let page, first; try { page = await attempt(host); } catch (e) { first = e; }
   if (!page && ['nodomain', 'noaddress'].includes(first.kind)) { const other = host.startsWith('www.') ? host.slice(4) : `www.${host}`; try { page = await attempt(other); page.only = other; } catch { /* keep the first answer */ } }

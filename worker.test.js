@@ -18,6 +18,7 @@ test('private addresses are never opened, directly, mixed, or by redirect', asyn
   for (const to of ['http://127.0.0.1/', 'http://169.254.169.254/latest', 'http://localhost/', 'https://in.a.com/', 'https://a.com:8443/', 'file:///etc/passwd', 'http://u:p@b.com/']) { const get = net({ 'a.com': PUB, 'in.a.com': ['10.1.1.1'], 'b.com': PUB }, { 'https://a.com/': { status: 302, headers: { location: to } } }); await check('a.com', { get }); assert.deepEqual(get.seen, ['https://a.com/'], to); }
 });
 test('it never calls itself, and gives up on endless redirects', async () => {
+  for (const h of ['ewoosh.site', 'www.ewoosh.site', 'sitechalu.sitechalu.workers.dev']) await assert.rejects(check(h, { own: 'other.example', get: net({}, {}) }), /this website/);
   await assert.rejects(check('sitechalu.in', { own: 'sitechalu.in', get: net({}, {}) })); const names = { 'a.com': PUB, 'sitechalu.in': PUB };
   const me = net(names, { 'https://a.com/': { status: 301, headers: { location: 'https://sitechalu.in/api/check?site=a.com' } } }); await check('a.com', { own: 'sitechalu.in', get: me }); assert.equal(me.seen.length, 1);
   const round = net(names, { 'https://a.com/': { status: 302, headers: { location: '/' } } }); assert.equal((await check('a.com', { get: round })).verdict, 'unsure'); assert.ok(round.seen.length <= 6);
