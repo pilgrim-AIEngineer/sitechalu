@@ -71,6 +71,7 @@ input::placeholder{color:#c3d3d8;opacity:1}
 #result[open]{display:flex;flex-direction:column}#result::backdrop{background:#04131acc}
 .live #result{transition:opacity 220ms var(--out),transform 220ms var(--out)}@starting-style{.live #result[open]{opacity:0;transform:translateY(14px) scale(.98)}}
 .rtop{display:flex;gap:16px;align-items:start;justify-content:space-between;padding:24px 16px 0 26px}#host{font-size:26px;line-height:1.2;overflow-wrap:anywhere;padding-top:6px;outline:0;min-width:0}
+.rend .btn.calm{background:#edf2f3;color:var(--ink)}@media(hover:hover) and (pointer:fine){.rend .btn.calm:hover{background:#dde7ea}}.rend .btn+.btn{margin-top:10px}
 #shut{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#edf2f3;color:var(--ink);display:grid;place-items:center;cursor:pointer}#shut svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #sum{padding:4px 26px 16px;color:var(--soft);font-size:17px}
 #list{flex:1 1 auto;min-height:130px;overflow:auto;overscroll-behavior:contain;padding:0 26px;border-block:1px solid var(--line)}#list li{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:13px 0 11px;font-size:17px;line-height:1.4}#list li+li{border-top:1px solid var(--line)}
@@ -217,7 +218,7 @@ footer{background:var(--ink);color:#d9e6ea;padding:28px var(--gut);font-size:16p
   <div class="rtop"><h2 id="host" tabindex="-1" autofocus></h2><button id="shut" type="button" aria-label="Close the result"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
   <p id="sum"></p>
   <ul id="list"></ul>
-  <div class="rend"><a class="btn" id="ask" target="_blank" rel="noopener">Ask me on WhatsApp</a><small>This is an automatic look at your home page only. It can miss problems and it can be wrong. I confirm the fault myself before quoting.</small></div>
+  <div class="rend"><a class="btn" id="ask" target="_blank" rel="noopener">Ask me on WhatsApp</a><button class="btn calm" id="share" type="button">Share this result</button><small>This is an automatic look at your home page only. It can miss problems and it can be wrong. I confirm the fault myself before quoting.</small></div>
 </dialog>
 <main>
 <section class="sec" id="test"><div class="wrap">
@@ -377,15 +378,20 @@ $('f').addEventListener('submit',async e=>{
   if(!auto){window.open('https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, please check my website: ${site}`),'_blank','noopener');return}
   go.disabled=true;msg.textContent='Checking. A broken website can take 30 seconds to answer.';
   try{const r=await fetch('/api/check?site='+encodeURIComponent(site)),d=await r.json();if(!r.ok)throw new Error(d.error||'The check failed. Please try again.');
-    $('host').textContent=d.host;$('list').replaceChildren(...d.findings.map(f=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=word[f.level];b.className=f.level;const t=document.createElement('span');t.textContent=f.say;li.append(b,t);return li}));
+    $('host').textContent=d.host;$('share').textContent='Share this result';$('list').replaceChildren(...d.findings.map(f=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=word[f.level];b.className=f.level;const t=document.createElement('span');t.textContent=f.say;li.append(b,t);return li}));
     const ok=d.verdict==='open',ask=$('ask');ask.textContent=ok?'See the full test, ₹999':'Ask me on WhatsApp';if(ok){ask.href='#test';ask.removeAttribute('target')}else{ask.target='_blank';ask.href='https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, Ewoosh checked ${d.host} and said: ${d.findings[0].say} Please have a look.`)}
     const n=l=>d.findings.filter(f=>f.level===l).length,k=n('bad')+n('warn');$('sum').textContent=ok?(n('tip')?'No fault found on your home page. A few ideas are below.':'No fault found on your home page.'):k?(k===1?'One thing to fix on your home page.':`${k} things to fix on your home page.`):'We could not be sure this time.';
     const again=document.createElement('button');again.type='button';again.textContent='Show the result';again.onclick=()=>$('result').showModal();msg.replaceChildren(`Checked ${d.host}. `,again);$('result').showModal();$('list').scrollTop=0;
   }catch(x){msg.textContent=x instanceof TypeError||x instanceof SyntaxError?'Could not reach the checker. Check your internet and try again.':x.message}
   go.disabled=false;
 });
+// The shared link holds only the address. Whoever opens it gets a fresh check.
+$('share').onclick=async()=>{const url='https://ewoosh.site/?site='+encodeURIComponent($('host').textContent),b=$('share');
+  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({title:'Website check: '+$('host').textContent,url});else{await navigator.clipboard.writeText(url);b.textContent='Link copied'}}
+  catch(x){if(x.name!=='AbortError')b.textContent='Could not share. Copy the address: '+url}};
 $('shut').onclick=()=>$('result').close();$('result').addEventListener('click',e=>{if(e.target===$('result'))$('result').close()});$('ask').addEventListener('click',()=>{if($('ask').hash==='#test')$('result').close()});
 $('site').addEventListener('input',()=>{if(!go.disabled&&msg.textContent!==idle)msg.textContent=idle});
+const sent=new URLSearchParams(location.search).get('site');if(auto&&sent){$('site').value=sent.slice(0,300);$('f').requestSubmit()}
 }
 </script>
 </body>
