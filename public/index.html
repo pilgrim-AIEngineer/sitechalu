@@ -63,8 +63,18 @@ label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%
 input{flex:1;height:54px;padding:3px 16px 0;border:0;background:none;color:#fff;font:500 19px "Anek Latin",sans-serif;border-radius:12px;outline:0}
 input::placeholder{color:#c3d3d8;opacity:1}
 .act #msg{font-size:16px;margin-top:14px;min-height:1.5em;color:#c3d3d8}
-#result{margin-top:14px;background:#fff;color:var(--ink);border-radius:16px;padding:20px;max-width:540px}#result[hidden]{display:none}
-#result li{padding:8px 0;border-top:1px solid var(--line);font-size:16px}#result li b{margin-right:8px}#result h3{margin-bottom:10px;overflow-wrap:anywhere}#result .btn{margin-top:10px}#result small{display:block;font-size:15px;margin-top:12px;color:var(--soft)}
+#msg button{border:0;background:none;color:#fff;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px 4px;margin:-10px 0}
+/* the answer opens over the page, so it is never cut off by the scene behind it */
+#result{width:min(580px,calc(100% - 28px));max-height:calc(100dvh - 28px);margin:auto;padding:0;border:0;border-radius:22px;background:#fff;color:var(--ink);overflow:auto;overscroll-behavior:contain;box-shadow:0 30px 90px #0009}
+#result[open]{display:flex;flex-direction:column}#result::backdrop{background:#04131acc}
+.live #result{transition:opacity 220ms var(--out),transform 220ms var(--out)}@starting-style{.live #result[open]{opacity:0;transform:translateY(14px) scale(.98)}}
+.rtop{display:flex;gap:16px;align-items:start;justify-content:space-between;padding:24px 16px 0 26px}#host{font-size:26px;line-height:1.2;overflow-wrap:anywhere;padding-top:6px;outline:0;min-width:0}
+#shut{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#edf2f3;color:var(--ink);display:grid;place-items:center;cursor:pointer}#shut svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#sum{padding:4px 26px 16px;color:var(--soft);font-size:17px}
+#list{flex:1 1 auto;min-height:130px;overflow:auto;overscroll-behavior:contain;padding:0 26px;border-block:1px solid var(--line)}#list li{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:13px 0 11px;font-size:17px;line-height:1.4}#list li+li{border-top:1px solid var(--line)}
+#list .bad{color:#b52a14}#list .warn{color:#8a4b00}#list .good{color:#0b6b3b}
+.rend{padding:18px 26px 22px}.rend .btn{width:100%;background:var(--ink);color:#fff}.rend small{display:block;font-size:15px;line-height:1.4;margin-top:12px;color:var(--soft)}
+@media(max-width:640px){#host{font-size:20px;padding-top:10px}.rtop{padding:14px 12px 0 20px}#sum{padding:2px 20px 12px;font-size:16px}#list{padding:0 20px}#list li{grid-template-columns:66px 1fr;gap:10px;font-size:16px}.rend{padding:14px 20px 18px}.rend small{font-size:14px;margin-top:10px}}
 .heads{display:grid;max-width:660px}.live .heads>*{grid-area:1/1;transition:opacity 380ms ease 170ms,transform 600ms var(--out) 170ms}
 .live .heads>:last-child,.live .fixing .heads>:first-child{opacity:0;transform:translateY(16px);transition:opacity 160ms ease,transform 160ms ease}.live .fixing .heads>:first-child{transform:translateY(-16px)}.live .fixing .heads>:last-child{opacity:1;transform:none;transition:opacity 380ms ease 170ms,transform 600ms var(--out) 170ms}
 .parts{margin-top:clamp(20px,3.4vh,38px);max-width:500px}
@@ -174,7 +184,6 @@ footer{background:var(--ink);color:#d9e6ea;padding:28px var(--gut);font-size:16p
       <button class="btn lit" id="go">Check free</button>
     </form>
     <p id="msg" role="status">Opens WhatsApp with your address filled in. I check it myself and reply.</p>
-    <div id="result" hidden tabindex="-1"><h3 id="host"></h3><ul id="list"></ul><a class="btn" id="ask" target="_blank" rel="noopener">Ask me on WhatsApp</a><small>This is an automatic look at your home page only. It can miss problems and it can be wrong. I confirm the fault myself before quoting.</small></div>
   </section>
   <div class="world" aria-hidden="true"><div class="site" id="obj">
     <div class="lay slab lock"><div><svg viewBox="0 0 100 100" fill="none"><path class="shk" d="M30 48V34a20 20 0 0 1 40 0v14" stroke="#fff" stroke-width="8" stroke-linecap="round"/><rect x="20" y="46" width="60" height="44" rx="9" fill="#fff"/><circle cx="50" cy="66" r="6" fill="#0d303d"/><path d="M50 68v9" stroke="#0d303d" stroke-width="5" stroke-linecap="round"/></svg></div><i class="ring" style="inset:-7px"></i></div>
@@ -202,6 +211,12 @@ footer{background:var(--ink);color:#d9e6ea;padding:28px var(--gut);font-size:16p
     <a class="btn" href="https://wa.me/917018805887?text=Hello%20Sumit%2C%20please%20check%20my%20website%3A%20" target="_blank" rel="noopener">Send me your website</a>
   </section>
 </div></header>
+<dialog id="result" aria-labelledby="host">
+  <div class="rtop"><h2 id="host" tabindex="-1" autofocus></h2><button id="shut" type="button" aria-label="Close the result"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <p id="sum"></p>
+  <ul id="list"></ul>
+  <div class="rend"><a class="btn" id="ask" target="_blank" rel="noopener">Ask me on WhatsApp</a><small>This is an automatic look at your home page only. It can miss problems and it can be wrong. I confirm the fault myself before quoting.</small></div>
+</dialog>
 <main>
 <section class="sec" id="test"><div class="wrap">
   <div class="head rise"><h2>Your site opens. Does it work?</h2><p>A call button can dial the wrong number for months and nobody tells you. I open up to 12 pages the way your customers do, starting with contact, booking and prices, and write down what I find.</p></div>
@@ -358,14 +373,16 @@ const idle=msg.textContent;
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();const site=$('site').value.trim();if(!site){$('site').value='';$('site').reportValidity();return}
   if(!auto){window.open('https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, please check my website: ${site}`),'_blank','noopener');return}
-  go.disabled=true;$('result').hidden=true;msg.textContent='Checking. A broken website can take 30 seconds to answer.';
+  go.disabled=true;msg.textContent='Checking. A broken website can take 30 seconds to answer.';
   try{const r=await fetch('/api/check?site='+encodeURIComponent(site)),d=await r.json();if(!r.ok)throw new Error(d.error||'The check failed. Please try again.');
-    $('host').textContent=d.host;$('list').replaceChildren(...d.findings.map(f=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=word[f.level];li.append(b,f.say);return li}));
+    $('host').textContent=d.host;$('list').replaceChildren(...d.findings.map(f=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=word[f.level];b.className=f.level;const t=document.createElement('span');t.textContent=f.say;li.append(b,t);return li}));
     const ok=d.verdict==='open',ask=$('ask');ask.textContent=ok?'See the full test, ₹999':'Ask me on WhatsApp';if(ok){ask.href='#test';ask.removeAttribute('target')}else{ask.target='_blank';ask.href='https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, Ewoosh checked ${d.host} and said: ${d.findings[0].say} Please have a look.`)}
-    msg.textContent=d.verdict==='open'?(d.findings.some(f=>f.level==='tip')?'No fault found on your home page. A few ideas are below.':'No fault found on your home page.'):'Done. See the result below.';$('result').hidden=false;$('result').focus({preventScroll:true});
+    const n=l=>d.findings.filter(f=>f.level===l).length,k=n('bad')+n('warn');$('sum').textContent=ok?(n('tip')?'No fault found on your home page. A few ideas are below.':'No fault found on your home page.'):k?(k===1?'One thing to fix on your home page.':`${k} things to fix on your home page.`):'We could not be sure this time.';
+    const again=document.createElement('button');again.type='button';again.textContent='Show the result';again.onclick=()=>$('result').showModal();msg.replaceChildren(`Checked ${d.host}. `,again);$('result').showModal();$('list').scrollTop=0;
   }catch(x){msg.textContent=x instanceof TypeError||x instanceof SyntaxError?'Could not reach the checker. Check your internet and try again.':x.message}
   go.disabled=false;
 });
+$('shut').onclick=()=>$('result').close();$('result').addEventListener('click',e=>{if(e.target===$('result'))$('result').close()});$('ask').addEventListener('click',()=>{if($('ask').hash==='#test')$('result').close()});
 $('site').addEventListener('input',()=>{if(!go.disabled&&msg.textContent!==idle)msg.textContent=idle});
 }
 </script>
