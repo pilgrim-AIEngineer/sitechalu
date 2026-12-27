@@ -3,7 +3,7 @@
 import { BadInput, isPublic, judge, parseHost } from './check.js';
 import { more } from './more.js';
 
-const MAX = 500_000, AGENT = 'Mozilla/5.0 (compatible; SiteChalu-check/1.0; +https://pilgrim-aiengineer.github.io/sitechalu/)';
+const MAX = 500_000, AGENT = 'Mozilla/5.0 (compatible; SiteChalu-check/1.0; +https://sitechalu.sitechalu.workers.dev/)';
 const say = (code, body, extra = {}) => new Response(JSON.stringify(body), { status: code, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra } });
 const fault = (kind) => Object.assign(new Error(kind), { kind });
 

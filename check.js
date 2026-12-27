@@ -150,7 +150,7 @@ export function judge(page) {
     if (seen.meta('viewport') !== null) add('good', 'phone', 'The page is set up for phones.');
     else if (!page.cut && text.length > 60) add('warn', 'phone', 'The page is not set up for phones. Text may be tiny on a mobile.');
     if (ms > 4000) add('warn', 'speed', `Your server took ${(ms / 1000).toFixed(1)} seconds to answer. Many visitors will not wait.`);
-    else add('good', 'speed', `Your server answered in ${(ms / 1000).toFixed(1)} seconds.`);
+    else add('good', 'speed', ms < 100 ? 'Your server answered in under 0.1 seconds.' : `Your server answered in ${(ms / 1000).toFixed(1)} seconds.`);
   }
   const order = { bad: 0, warn: 1, unknown: 2, good: 3 };
   return f.sort((a, b) => order[a.level] - order[b.level]);
