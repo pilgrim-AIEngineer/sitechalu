@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Sitemap: https://sitechalu.sitechalu.workers.dev/sitemap.xml
+Sitemap: https://ewoosh.site/sitemap.xml

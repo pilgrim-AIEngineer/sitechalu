@@ -1,4 +1,4 @@
-# SiteChalu
+# Ewoosh (earlier SiteChalu)
 
 A free website check and the page for a website repair service.
 

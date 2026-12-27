@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SiteChalu: website testing and repair, Varanasi</title>
+<title>Ewoosh: website testing and repair, Varanasi</title>
 <meta name="description" content="Broken, hacked or slow website? One engineer finds the fault, fixes it, and you pay after you see it working.">
 <meta name="theme-color" content="#08212b">
+<link rel="canonical" href="https://ewoosh.site/">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://sitechalu.sitechalu.workers.dev/">
-<meta property="og:image" content="https://sitechalu.sitechalu.workers.dev/share.jpg">
+<meta property="og:url" content="https://ewoosh.site/">
+<meta property="og:image" content="https://ewoosh.site/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:title" content="SiteChalu: website testing and repair">
+<meta property="og:title" content="Ewoosh: website testing and repair">
 <meta property="og:description" content="One engineer finds the fault and fixes it. You pay after you see it working.">
 <script>if(!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("live")</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -157,7 +158,7 @@ footer{background:var(--ink);color:#d9e6ea;padding:28px var(--gut);font-size:16p
 </head>
 <body>
 <nav id="nav"><div class="wrap">
-  <a class="mark" href="#top"><svg viewBox="8 16 48 44" aria-hidden="true"><path d="M16 36a16 16 0 0 1 32 0z" fill="#ff9d5c"/><path d="M10 42h44M19 49h26M27 56h10" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>SiteChalu</a>
+  <a class="mark" href="#top"><svg viewBox="8 16 48 44" aria-hidden="true"><path d="M16 36a16 16 0 0 1 32 0z" fill="#ff9d5c"/><path d="M10 42h44M19 49h26M27 56h10" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>Ewoosh</a>
   <a href="#test">Website test</a><a href="#audit">Full audit</a><a href="#cost">Prices</a><a href="#me">Who does the work</a>
   <a class="btn" href="https://wa.me/917018805887" target="_blank" rel="noopener">WhatsApp</a>
 </div></nav>
@@ -257,7 +258,7 @@ footer{background:var(--ink);color:#d9e6ea;padding:28px var(--gut);font-size:16p
 </div></section>
 <section class="end"><div class="sky" id="sky2"><canvas aria-hidden="true"></canvas></div><h2>Is your website running?</h2><p>Send me the address. The first look is free.</p><a class="btn" href="https://wa.me/917018805887?text=Hello%20Sumit%2C%20please%20check%20my%20website%3A%20" target="_blank" rel="noopener">Check my website</a></section>
 </main>
-<footer><div class="wrap"><span>SiteChalu, Varanasi. River and hotel pictures made with AI.</span><a href="https://wa.me/917018805887">WhatsApp +91 70188 05887</a></div></footer>
+<footer><div class="wrap"><span>Ewoosh (earlier SiteChalu), Varanasi. River and hotel pictures made with AI.</span><a href="https://wa.me/917018805887">WhatsApp +91 70188 05887</a></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i),root=document.documentElement,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -360,7 +361,7 @@ $('f').addEventListener('submit',async e=>{
   go.disabled=true;$('result').hidden=true;msg.textContent='Checking. A broken website can take 30 seconds to answer.';
   try{const r=await fetch('/api/check?site='+encodeURIComponent(site)),d=await r.json();if(!r.ok)throw new Error(d.error||'The check failed. Please try again.');
     $('host').textContent=d.host;$('list').replaceChildren(...d.findings.map(f=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=word[f.level];li.append(b,f.say);return li}));
-    const ok=d.verdict==='open',ask=$('ask');ask.textContent=ok?'See the full test, ₹999':'Ask me on WhatsApp';if(ok){ask.href='#test';ask.removeAttribute('target')}else{ask.target='_blank';ask.href='https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, SiteChalu checked ${d.host} and said: ${d.findings[0].say} Please have a look.`)}
+    const ok=d.verdict==='open',ask=$('ask');ask.textContent=ok?'See the full test, ₹999':'Ask me on WhatsApp';if(ok){ask.href='#test';ask.removeAttribute('target')}else{ask.target='_blank';ask.href='https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, Ewoosh checked ${d.host} and said: ${d.findings[0].say} Please have a look.`)}
     msg.textContent=d.verdict==='open'?(d.findings.some(f=>f.level==='tip')?'No fault found on your home page. A few ideas are below.':'No fault found on your home page.'):'Done. See the result below.';$('result').hidden=false;$('result').focus({preventScroll:true});
   }catch(x){msg.textContent=x instanceof TypeError||x instanceof SyntaxError?'Could not reach the checker. Check your internet and try again.':x.message}
   go.disabled=false;

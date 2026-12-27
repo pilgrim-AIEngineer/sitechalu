@@ -63,7 +63,7 @@ function hop(url, ip, deadline) {
       // Connect to the address that was checked, so a second DNS answer cannot redirect us.
       lookup: (_h, o, cb) => (o.all ? cb(null, [{ address: ip, family }]) : cb(null, ip, family)),
       rejectUnauthorized: false,
-      headers: { 'user-agent': 'Mozilla/5.0 (compatible; SiteChalu-check/1.0)', accept: 'text/html,*/*;q=0.5', 'accept-encoding': 'identity' },
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; Ewoosh-check/1.0)', accept: 'text/html,*/*;q=0.5', 'accept-encoding': 'identity' },
     });
     const timer = setTimeout(() => req.destroy(Object.assign(new Error('timeout'), { kind: 'timeout' })), left);
     const end = (fn, v) => { clearTimeout(timer); fn(v); };
