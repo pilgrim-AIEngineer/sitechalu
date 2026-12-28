@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why is my website not showing on Google? How to find out | Ewoosh</title>
+<meta name="description" content="Check whether Google knows your website, find what is blocking it, and ask Google to add it. Free, step by step.">
+<meta name="theme-color" content="#08212b">
+<link rel="canonical" href="https://ewoosh.site/not-on-google">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ewoosh.site/not-on-google">
+<meta property="og:image" content="https://ewoosh.site/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Why is my website not showing on Google? How to find out">
+<meta property="og:description" content="Check whether Google knows your website, find what is blocking it, and ask Google to add it. Free, step by step.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Anek Latin";src:url(anek-latin.woff2) format("woff2");font-weight:400 650;font-stretch:100% 112%;font-display:swap}
+:root{--ink:#08212b;--soft:#48606a;--line:#d5dfe2;--mist:#eef3f4;--dawn:#ffb27a;--bad:#ff9583;--ok:#5fe0ab;--out:cubic-bezier(.23,1,.32,1);--gut:max(5vw,20px)}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.55 "Anek Latin",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:600;font-stretch:112%;letter-spacing:-.025em;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,66px);max-width:15ch}h2{font-size:clamp(30px,3.6vw,46px);max-width:20ch}h3{font-size:21px;font-weight:600;line-height:1.3}
+p{text-wrap:pretty}a{color:inherit}.wrap{max-width:1200px;margin-inline:auto}
+:focus-visible{outline:3px solid var(--dawn);outline-offset:3px;border-radius:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:3px 26px 0;border:0;border-radius:12px;background:#fff;color:var(--ink);font:600 18px/1.1 "Anek Latin",sans-serif;text-decoration:none;cursor:pointer;transition:transform 160ms var(--out),background-color 200ms ease}
+.btn:active{transform:scale(.97)}.btn.quiet{background:rgba(255,255,255,.12);color:#fff}.btn.dark{background:var(--ink);color:#fff}
+@media(hover:hover) and (pointer:fine){.btn:hover{background:#ffe3cd}.btn.quiet:hover{background:rgba(255,255,255,.2)}.btn.dark:hover{background:#17404f}}
+header{background:radial-gradient(120% 90% at 78% 0,#1c5163 0,#0d303d 46%,#08212b 100%);color:#fff;padding:0 var(--gut) clamp(56px,7vw,96px)}
+nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}nav a{text-decoration:none;font-weight:600}
+.mark{display:flex;align-items:center;gap:10px;font-weight:650;font-size:23px;letter-spacing:-.02em;min-height:44px}.mark svg{width:30px;height:30px}
+nav a:last-child{padding:10px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,6vw,88px);align-items:start;padding-top:clamp(36px,6vw,80px)}
+.lead{margin-top:18px;color:#c9dade;font-size:20px;max-width:46ch}
+form{margin-top:32px;display:grid;gap:18px}label{display:block;font-weight:600;margin-bottom:7px}label i{font-style:normal;font-weight:400;color:#c9dade}
+input,textarea{width:100%;padding:14px 16px 12px;border:1px solid rgba(255,255,255,.34);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font:500 19px/1.4 "Anek Latin",sans-serif}
+main{padding:clamp(60px,8vw,110px) var(--gut)}.why{display:grid;grid-template-columns:repeat(3,1fr);gap:28px clamp(24px,4vw,56px);margin-top:40px}
+.why p{color:var(--soft);margin-top:8px}.why code{font:500 .92em ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere}
+.more{margin-top:clamp(60px,8vw,104px);background:var(--mist);border-radius:26px;padding:clamp(28px,4.5vw,60px);display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center;justify-content:space-between}.more p{margin-top:12px;color:var(--soft);max-width:52ch}
+footer{background:var(--ink);color:#d9e6ea;padding:28px var(--gut);font-size:16px}footer .wrap{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between}footer a{padding-block:8px}
+@media(max-width:860px){.two{grid-template-columns:1fr}.why{grid-template-columns:1fr}.out{min-height:0}.rest{padding-block:28px}}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+.head{padding-top:clamp(36px,6vw,80px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,6vw,88px);align-items:end}.head h1{max-width:17ch}
+.head form{margin:0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:clamp(20px,2.6vw,32px)}.head .note{font-size:16px;color:#c9dade}
+article{max-width:760px}article h2{margin-top:clamp(52px,6vw,84px)}article h2:first-child{margin-top:0}article h3{margin-top:32px}article p{margin-top:14px;color:#2d4650}
+ol,ul{margin:22px 0 0;padding-left:1.35em;display:grid;gap:16px;color:#2d4650}li{padding-left:6px}li::marker{font-weight:600;color:var(--ink)}strong{font-weight:600;color:var(--ink)}
+code{font:500 .9em ui-monospace,Consolas,monospace;color:var(--ink);background:var(--mist);border-radius:6px;padding:2px 6px;overflow-wrap:anywhere}article a{text-decoration-color:#c8794a;text-underline-offset:3px}
+@media(max-width:860px){.head{grid-template-columns:1fr}h3 code{font-size:.72em}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav><a class="mark" href="/"><svg viewBox="8 16 48 44" aria-hidden="true"><path d="M16 36a16 16 0 0 1 32 0z" fill="#ff9d5c"/><path d="M10 42h44M19 49h26M27 56h10" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>Ewoosh</a><a href="/">Check a website</a></nav>
+<div class="head">
+<div><h1>Your website is not showing on Google. Here is why</h1><p class="lead">Either Google does not have your page at all, or it has it and shows others first. These need different fixes, so find out which one is yours.</p></div>
+<form action="/" method="get"><div><label for="s">Your website address</label><input id="s" name="site" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="yourshop.in" required></div><button class="btn" type="submit">Check it free</button><p class="note">We open your home page and tell you if it is asking Google to stay away.</p></form>
+</div>
+</div></header>
+<main><div class="wrap">
+<article>
+<h2>First, see if Google has your site</h2>
+<p>Search Google for <code>site:yourshop.in</code>, with your own address and no space after the colon.</p>
+<ul>
+<li><strong>Your pages appear.</strong> Google has your site. Go to “Google has it, but nobody finds it” below.</li>
+<li><strong>Nothing appears.</strong> Google probably does not have it yet, or something is blocking it. Start with the next part.</li>
+</ul>
+<h2>Four things that keep a site out</h2>
+<ol>
+<li><strong>The page says “do not show me”.</strong> Developers often switch this on while building and forget to switch it off. On WordPress, open Settings, then Reading, and untick “Discourage search engines from indexing this site”. On other sites, look in the page code for the word <code>noindex</code>.</li>
+<li><strong>The robots file blocks Google.</strong> Open <code>yourshop.in/robots.txt</code>. If you see <code>Disallow: /</code> with nothing after the slash, under <code>User-agent: *</code> or <code>Googlebot</code>, Google is told not to read the site.</li>
+<li><strong>The site does not open properly.</strong> If it was down or showed an error when Google visited, the page may be left out.</li>
+<li><strong>The site is new.</strong> Google can take from a few days to a few weeks. If no other website links to yours, it may not know the site exists.</li>
+</ol>
+<h2>Ask Google to add it</h2>
+<p>Google Search Console is free, and it is the only place that gives you Google’s own answer.</p>
+<ol>
+<li>Sign in at <a href="https://search.google.com/search-console">search.google.com/search-console</a> and add your website.</li>
+<li>Prove that it is yours. Google shows you a few ways, and your web person can do this in minutes.</li>
+<li>Paste your home page address into the box at the top. Google says whether it has the page and, if not, why.</li>
+<li>Press “Request indexing”. This puts the page in a queue. Pressing it again does not make it faster.</li>
+</ol>
+<h2>Google has it, but nobody finds it</h2>
+<p>If your shop’s name brings up your site but “cake shop in Varanasi” does not, nothing is broken. Google is choosing other pages for that search.</p>
+<ul>
+<li><strong>Say what you do and where,</strong> in the page title and the first lines. “Welcome to our website” tells Google nothing.</li>
+<li><strong>Give each service its own page,</strong> with prices, photos and answers to the questions customers ask you.</li>
+<li><strong>Make a free Google Business Profile.</strong> The map results come from there, not from your website.</li>
+<li><strong>Link to your site</strong> from that profile, your social pages and any directory you are already in.</li>
+</ul>
+<h2>Be careful with promises</h2>
+<p>Nobody can guarantee you the first place. Google does not take money to add a site or to move it up in the normal results. Paid places are ads, and they are marked as ads.</p>
+</article>
+<section class="more"><div><h2>Want us to find the reason?</h2><p>We agree one fixed price before we start. We remove what is keeping Google out, but we never promise a position.</p></div><a class="btn dark" href="https://wa.me/917018805887?text=Hello%2C%20my%20website%20does%20not%20show%20on%20Google.%20The%20address%20is%20">Ask on WhatsApp</a></section>
+</div></main>
+<footer><div class="wrap"><span>Ewoosh, Varanasi</span><a href="/">Free website check</a><a href="/hacked-website">Hacked website</a><a href="/not-secure">Not secure warning</a><a href="/not-on-google">Not on Google</a><a href="/whatsapp-link">WhatsApp link maker</a></div></footer>
+</body>
+</html>

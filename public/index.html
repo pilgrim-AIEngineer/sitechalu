@@ -276,7 +276,7 @@ footer{background:var(--ink);color:#d9e6ea;padding:28px var(--gut);font-size:16p
 </div></section>
 <section class="end"><div class="sky" id="sky2"><canvas aria-hidden="true"></canvas></div><h2>Is your website running?</h2><p>Send me the address. The first look is free.</p><a class="btn" href="https://wa.me/917018805887?text=Hello%20Sumit%2C%20please%20check%20my%20website%3A%20" target="_blank" rel="noopener">Check my website</a></section>
 </main>
-<footer><div class="wrap"><span>Ewoosh (earlier SiteChalu), Varanasi. River and hotel pictures made with AI.</span><a href="/whatsapp-link">Free WhatsApp link maker</a><a href="/hacked-website">Hacked website</a><a href="/not-secure">Not secure warning</a><a href="https://wa.me/917018805887">WhatsApp +91 70188 05887</a></div></footer>
+<footer><div class="wrap"><span>Ewoosh (earlier SiteChalu), Varanasi. River and hotel pictures made with AI.</span><a href="/whatsapp-link">Free WhatsApp link maker</a><a href="/hacked-website">Hacked website</a><a href="/not-secure">Not secure warning</a><a href="/not-on-google">Not on Google</a><a href="https://wa.me/917018805887">WhatsApp +91 70188 05887</a></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i),root=document.documentElement,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -370,7 +370,7 @@ const eye=new IntersectionObserver(es=>{for(const e of es){if(e.target===scene)s
 if(!still){const ro=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.remove('wait');ro.unobserve(e.target)}},{rootMargin:'0px 0px -12% 0px'});document.querySelectorAll('.rise').forEach(x=>{if(x.getBoundingClientRect().top>innerHeight){x.classList.add('wait');ro.observe(x)}})}
 
 /* The automatic checker needs the server. On a plain page host the form opens WhatsApp instead. */
-const msg=$('msg'),go=$('go'),word={bad:'Problem',warn:'Fix soon',unknown:'Not sure',tip:'Idea',good:'Fine'},guide={hacked:['/hacked-website','How to check and clean it'],certificate:['/not-secure','How to fix it']},auto=!location.hostname.endsWith('.github.io')&&location.protocol!=='file:';
+const msg=$('msg'),go=$('go'),word={bad:'Problem',warn:'Fix soon',unknown:'Not sure',tip:'Idea',good:'Fine'},guide={hacked:['/hacked-website','How to check and clean it'],certificate:['/not-secure','How to fix it'],noindex:['/not-on-google','How to fix it']},auto=!location.hostname.endsWith('.github.io')&&location.protocol!=='file:';
 if(auto)msg.textContent='Takes up to 30 seconds. No sign-up.';
 const idle=msg.textContent;
 $('f').addEventListener('submit',async e=>{
