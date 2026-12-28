@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Website says “Not secure” or “Your connection is not private”? How to fix it | Ewoosh</title>
+<meta name="description" content="What each browser warning means, which one is yours, and how to fix it. The basic certificate is usually free.">
+<meta name="theme-color" content="#08212b">
+<link rel="canonical" href="https://ewoosh.site/not-secure">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ewoosh.site/not-secure">
+<meta property="og:image" content="https://ewoosh.site/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Website says “Not secure” or “Your connection is not private”? How to fix it">
+<meta property="og:description" content="What each browser warning means, which one is yours, and how to fix it. The basic certificate is usually free.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Anek Latin";src:url(anek-latin.woff2) format("woff2");font-weight:400 650;font-stretch:100% 112%;font-display:swap}
+:root{--ink:#08212b;--soft:#48606a;--line:#d5dfe2;--mist:#eef3f4;--dawn:#ffb27a;--bad:#ff9583;--ok:#5fe0ab;--out:cubic-bezier(.23,1,.32,1);--gut:max(5vw,20px)}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.55 "Anek Latin",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:600;font-stretch:112%;letter-spacing:-.025em;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,66px);max-width:15ch}h2{font-size:clamp(30px,3.6vw,46px);max-width:20ch}h3{font-size:21px;font-weight:600;line-height:1.3}
+p{text-wrap:pretty}a{color:inherit}.wrap{max-width:1200px;margin-inline:auto}
+:focus-visible{outline:3px solid var(--dawn);outline-offset:3px;border-radius:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:3px 26px 0;border:0;border-radius:12px;background:#fff;color:var(--ink);font:600 18px/1.1 "Anek Latin",sans-serif;text-decoration:none;cursor:pointer;transition:transform 160ms var(--out),background-color 200ms ease}
+.btn:active{transform:scale(.97)}.btn.quiet{background:rgba(255,255,255,.12);color:#fff}.btn.dark{background:var(--ink);color:#fff}
+@media(hover:hover) and (pointer:fine){.btn:hover{background:#ffe3cd}.btn.quiet:hover{background:rgba(255,255,255,.2)}.btn.dark:hover{background:#17404f}}
+header{background:radial-gradient(120% 90% at 78% 0,#1c5163 0,#0d303d 46%,#08212b 100%);color:#fff;padding:0 var(--gut) clamp(56px,7vw,96px)}
+nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}nav a{text-decoration:none;font-weight:600}
+.mark{display:flex;align-items:center;gap:10px;font-weight:650;font-size:23px;letter-spacing:-.02em;min-height:44px}.mark svg{width:30px;height:30px}
+nav a:last-child{padding:10px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,6vw,88px);align-items:start;padding-top:clamp(36px,6vw,80px)}
+.lead{margin-top:18px;color:#c9dade;font-size:20px;max-width:46ch}
+form{margin-top:32px;display:grid;gap:18px}label{display:block;font-weight:600;margin-bottom:7px}label i{font-style:normal;font-weight:400;color:#c9dade}
+input,textarea{width:100%;padding:14px 16px 12px;border:1px solid rgba(255,255,255,.34);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font:500 19px/1.4 "Anek Latin",sans-serif}
+main{padding:clamp(60px,8vw,110px) var(--gut)}.why{display:grid;grid-template-columns:repeat(3,1fr);gap:28px clamp(24px,4vw,56px);margin-top:40px}
+.why p{color:var(--soft);margin-top:8px}.why code{font:500 .92em ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere}
+.more{margin-top:clamp(60px,8vw,104px);background:var(--mist);border-radius:26px;padding:clamp(28px,4.5vw,60px);display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center;justify-content:space-between}.more p{margin-top:12px;color:var(--soft);max-width:52ch}
+footer{background:var(--ink);color:#d9e6ea;padding:28px var(--gut);font-size:16px}footer .wrap{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between}footer a{padding-block:8px}
+@media(max-width:860px){.two{grid-template-columns:1fr}.why{grid-template-columns:1fr}.out{min-height:0}.rest{padding-block:28px}}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+.head{padding-top:clamp(36px,6vw,80px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,6vw,88px);align-items:end}.head h1{max-width:17ch}
+.head form{margin:0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:clamp(20px,2.6vw,32px)}.head .note{font-size:16px;color:#c9dade}
+article{max-width:760px}article h2{margin-top:clamp(52px,6vw,84px)}article h2:first-child{margin-top:0}article h3{margin-top:32px}article p{margin-top:14px;color:#2d4650}
+ol,ul{margin:22px 0 0;padding-left:1.35em;display:grid;gap:16px;color:#2d4650}li{padding-left:6px}li::marker{font-weight:600;color:var(--ink)}strong{font-weight:600;color:var(--ink)}
+code{font:500 .9em ui-monospace,Consolas,monospace;color:var(--ink);background:var(--mist);border-radius:6px;padding:2px 6px;overflow-wrap:anywhere}article a{text-decoration-color:#c8794a;text-underline-offset:3px}
+@media(max-width:860px){.head{grid-template-columns:1fr}h3 code{font-size:.72em}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav><a class="mark" href="/"><svg viewBox="8 16 48 44" aria-hidden="true"><path d="M16 36a16 16 0 0 1 32 0z" fill="#ff9d5c"/><path d="M10 42h44M19 49h26M27 56h10" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>Ewoosh</a><a href="/">Check a website</a></nav>
+<div class="head">
+<div><h1>Your website says “Not secure”. Here is the fix</h1><p class="lead">There are two different warnings. One is a small note beside the address. The other covers the whole page and turns visitors away.</p></div>
+<form action="/" method="get"><div><label for="s">Your website address</label><input id="s" name="site" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="yourshop.in" required></div><button class="btn" type="submit">Check it free</button><p class="note">We open your home page and tell you if its security certificate is accepted.</p></form>
+</div>
+</div></header>
+<main><div class="wrap">
+<article>
+<h2>The small “Not secure” note</h2>
+<p>The page opened without a secure connection. The address starts with <code>http</code> and not <code>https</code>.</p>
+<ol>
+<li><strong>Turn on the certificate.</strong> In your hosting panel, look for SSL, AutoSSL or Let’s Encrypt. Many hosting companies include a basic one free.</li>
+<li><strong>Send everyone to the secure address.</strong> Look for a switch called “Force HTTPS”. Without it, some visitors still land on the old one.</li>
+<li><strong>On WordPress,</strong> open Settings, then General, and make both addresses start with <code>https</code>. Do this only after the secure address opens properly, or you may lock yourself out.</li>
+<li><strong>If the note stays,</strong> a picture or a file on the page is still loaded from an <code>http</code> address. Change those links too.</li>
+</ol>
+<h2>The full page warning</h2>
+<p>“Your connection is not private” means there is a certificate, but the browser does not accept it. Look for the code in small letters on the warning page.</p>
+<h3><code>NET::ERR_CERT_DATE_INVALID</code></h3>
+<p>The certificate has usually expired. Renew it in the hosting panel, and turn on automatic renewal. If only one phone or computer shows this, check the date and time on that device first.</p>
+<h3><code>NET::ERR_CERT_COMMON_NAME_INVALID</code></h3>
+<p>The certificate belongs to a different address. Often it covers <code>yourshop.in</code> but not <code>www.yourshop.in</code>. Issue a new one that names both.</p>
+<h3><code>NET::ERR_CERT_AUTHORITY_INVALID</code></h3>
+<p>The certificate was made by the server itself, or part of it is missing. Install one from a recognised provider, with its full chain.</p>
+<h2>Do you have to pay for a certificate?</h2>
+<p>Usually not. Let’s Encrypt gives them free, and browsers accept them like paid ones. If your hosting company asks for money, ask first whether a free one can be installed.</p>
+<h2>Check it the way a customer would</h2>
+<p>Open your site on a phone with the Wi-Fi off. Try it with <code>www</code> and without. Both should open with no warning.</p>
+</article>
+<section class="more"><div><h2>Want it fixed for you?</h2><p>We agree one fixed price before we start, and you pay after you have seen it working.</p></div><a class="btn dark" href="https://wa.me/917018805887?text=Hello%2C%20my%20website%20shows%20a%20security%20warning.%20The%20address%20is%20">Ask on WhatsApp</a></section>
+</div></main>
+<footer><div class="wrap"><span>Ewoosh, Varanasi</span><a href="/">Free website check</a><a href="/hacked-website">Hacked website</a><a href="/not-secure">Not secure warning</a><a href="/whatsapp-link">WhatsApp link maker</a></div></footer>
+</body>
+</html>
