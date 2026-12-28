@@ -75,7 +75,7 @@ input::placeholder{color:#c3d3d8;opacity:1}
 #shut{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#edf2f3;color:var(--ink);display:grid;place-items:center;cursor:pointer}#shut svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #sum{padding:4px 26px 16px;color:var(--soft);font-size:17px}
 #list{flex:1 1 auto;min-height:130px;overflow:auto;overscroll-behavior:contain;padding:0 26px;border-block:1px solid var(--line)}#list li{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:13px 0 11px;font-size:17px;line-height:1.4}#list li+li{border-top:1px solid var(--line)}
-#list .bad{color:#b52a14}#list .warn{color:#8a4b00}#list .good{color:#0b6b3b}
+#list .bad{color:#b52a14}#list .warn{color:#8a4b00}#list .good{color:#0b6b3b}#list a{color:#0a5a73;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .rend{padding:18px 26px 22px}.rend .btn{width:100%;background:var(--ink);color:#fff}.rend small{display:block;font-size:15px;line-height:1.4;margin-top:12px;color:var(--soft)}
 @media(max-width:640px){#host{font-size:20px;padding-top:10px}.rtop{padding:14px 12px 0 20px}#sum{padding:2px 20px 12px;font-size:16px}#list{padding:0 20px}#list li{grid-template-columns:66px 1fr;gap:10px;font-size:16px}.rend{padding:14px 20px 18px}.rend small{font-size:14px;margin-top:10px}}
 .heads{display:grid;max-width:660px}.live .heads>*{grid-area:1/1;transition:opacity 380ms ease 170ms,transform 600ms var(--out) 170ms}
@@ -370,7 +370,7 @@ const eye=new IntersectionObserver(es=>{for(const e of es){if(e.target===scene)s
 if(!still){const ro=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.remove('wait');ro.unobserve(e.target)}},{rootMargin:'0px 0px -12% 0px'});document.querySelectorAll('.rise').forEach(x=>{if(x.getBoundingClientRect().top>innerHeight){x.classList.add('wait');ro.observe(x)}})}
 
 /* The automatic checker needs the server. On a plain page host the form opens WhatsApp instead. */
-const msg=$('msg'),go=$('go'),word={bad:'Problem',warn:'Fix soon',unknown:'Not sure',tip:'Idea',good:'Fine'},auto=!location.hostname.endsWith('.github.io')&&location.protocol!=='file:';
+const msg=$('msg'),go=$('go'),word={bad:'Problem',warn:'Fix soon',unknown:'Not sure',tip:'Idea',good:'Fine'},guide={hacked:['/hacked-website','How to check and clean it'],certificate:['/not-secure','How to fix it']},auto=!location.hostname.endsWith('.github.io')&&location.protocol!=='file:';
 if(auto)msg.textContent='Takes up to 30 seconds. No sign-up.';
 const idle=msg.textContent;
 $('f').addEventListener('submit',async e=>{
@@ -378,7 +378,7 @@ $('f').addEventListener('submit',async e=>{
   if(!auto){window.open('https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, please check my website: ${site}`),'_blank','noopener');return}
   go.disabled=true;msg.textContent='Checking. A broken website can take 30 seconds to answer.';
   try{const r=await fetch('/api/check?site='+encodeURIComponent(site)),d=await r.json();if(!r.ok)throw new Error(d.error||'The check failed. Please try again.');
-    $('host').textContent=d.host;$('share').textContent='Share this result';$('list').replaceChildren(...d.findings.map(f=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=word[f.level];b.className=f.level;const t=document.createElement('span');t.textContent=f.say;li.append(b,t);return li}));
+    $('host').textContent=d.host;$('share').textContent='Share this result';$('list').replaceChildren(...d.findings.map(f=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=word[f.level];b.className=f.level;const t=document.createElement('span');t.textContent=f.say;if(guide[f.id]&&(f.level==='bad'||f.level==='warn')){const g=document.createElement('a');[g.href,g.textContent]=guide[f.id];g.target='_blank';t.append(' ',g)}li.append(b,t);return li}));
     const ok=d.verdict==='open',ask=$('ask');ask.textContent=ok?'See the full test, ₹999':'Ask me on WhatsApp';if(ok){ask.href='#test';ask.removeAttribute('target')}else{ask.target='_blank';ask.href='https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, Ewoosh checked ${d.host} and said: ${d.findings[0].say} Please have a look.`)}
     const n=l=>d.findings.filter(f=>f.level===l).length,k=n('bad')+n('warn');$('sum').textContent=ok?(n('tip')?'No fault found on your home page. A few ideas are below.':'No fault found on your home page.'):k?(k===1?'One thing to fix on your home page.':`${k} things to fix on your home page.`):'We could not be sure this time.';
     const again=document.createElement('button');again.type='button';again.textContent='Show the result';again.onclick=()=>$('result').showModal();msg.replaceChildren(`Checked ${d.host}. `,again);$('result').showModal();$('list').scrollTop=0;
