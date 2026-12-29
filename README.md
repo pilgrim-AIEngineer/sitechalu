@@ -6,6 +6,7 @@ A free website check and the page for a website repair service.
 - `more.js` adds what can be told from the page's code: hidden from Google, dead call and WhatsApp buttons, leftover sample text, offers that have ended, spelling.
 - `scan.js` reads a page once from start to end, so a page written to jam the checker cannot.
 - `worker.js` and `wrangler.jsonc` run it on Cloudflare's free plan. `npx wrangler dev --persist-to <short folder>` tries it here (a long folder path breaks it on Windows), `npx wrangler deploy` publishes it.
+- `public/about.html` is the founder page. Its words were approved by the founder: change them only with a yes.
 - `public/hacked-website.html`, `public/not-secure.html` and `public/not-on-google.html` are guides for people searching Google; all lead to the free check.
 - `server.js` does the same on any Node server.
 
