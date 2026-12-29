@@ -6,6 +6,16 @@
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 /
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+/about
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/hacked-website
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/not-secure
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/not-on-google
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/whatsapp-link
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 /art/*
   Cache-Control: public, max-age=2592000
 /anek-latin.woff2
