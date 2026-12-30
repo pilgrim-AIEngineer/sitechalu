@@ -43,6 +43,14 @@ export function indian(raw) {
 
 const short = (s) => (s.length > 70 ? s.slice(0, 67) + '...' : s);
 
+// What a shared link shows. WhatsApp and the like never run a page's scripts, so this has to read the page as it was sent.
+// named: the page's own title is already reported, so only the lines meant for shared links count here.
+export function shared(sent, { cut = false, named = false } = {}) {
+  const { title, meta } = scan(sent), own = [meta('og:title'), meta('og:description')], words = (named ? own : [own[0] || title, own[1] || meta('description')]).find((x) => STARTER.test(x ?? '')), picture = TOOL_PICTURE.test(meta('og:image') ?? '');
+  if (words || picture) return [{ level: 'warn', id: 'preview', say: `When your link is shared, WhatsApp shows the building tool's ${[picture && 'picture', words && 'words'].filter(Boolean).join(' and ')}, not yours${words ? `: "${short(words)}"` : ''}.` }];
+  return meta('og:image') || cut ? [] : [{ level: 'tip', id: 'preview', say: 'Set a photo for when your link is shared on WhatsApp.' }];
+}
+
 // warn: worth fixing soon. tip: the page works, but this would make it do more.
 // cut: only the first part of a long page was read, so nothing may be called missing from it.
 export function more(html, { today = new Date(), cut = false, host = '' } = {}) {
@@ -58,12 +66,14 @@ export function more(html, { today = new Date(), cut = false, host = '' } = {}) 
   const filler = text.match(FILLER); if (filler) add('warn', 'filler', `Sample text that came with the building tool is still on the page: "${short(filler[0])}".`); const fake = text.match(MADE_UP); if (fake) add('warn', 'made-up', `Made-up details are still on the page: "${short(fake[0].trim())}".`);
   const old = ended(text, today)[0]; if (old) add('warn', 'ended', `The page still mentions something that has ended: "${short(old)}".`);
   const typo = english(html, text) && misspellings(text).find((t) => !host.includes(t.wrong)); if (typo) add('warn', 'spelling', `Spelling: "${typo.wrong}" should be "${typo.right}".`);
-  if (!desc && !cut) add('tip', 'description', 'Give Google a one-line description of your business. It has to pick random words now.'); if (!meta('og:image') && !cut) add('tip', 'preview', 'Set a photo for when your link is shared on WhatsApp.');
+  if (!desc && !cut) add('tip', 'description', 'Give Google a one-line description of your business. It has to pick random words now.');
   if (!details && !cut && (india || links.some((h) => /^tel:|wa\.me\//i.test(h)) || /\b(opening hours|open (daily|today|mon)|visit us|directions)\b/i.test(text))) add('tip', 'details', 'Give Google your name, address, phone and hours in its own format.');
   return f;
 }
 // A WhatsApp number without its country code. A complete number from Singapore or New Zealand also has ten digits, so outside India such a number is left alone.
 export const noCountry = (n, india) => n.length < 8 || n.length === 10 && /^[6-9]/.test(n) && (india || !/^(6[4-9]|960)/.test(n));
+// The share picture that Lovable and Bolt put into every new project.
+const TOOL_PICTURE = /^https?:\/\/(www\.)?(lovable\.dev\/opengraph-image|bolt\.new\/static\/og)/i;
 // 9876543210, (555) 123-4567 and the like: numbers that stand in templates until somebody puts in the real one.
 export const sampleNumber = (h) => { const d = h.match(/^(?:tel:|(?:https?:)?\/\/(?:www\.)?wa\.me\/)([^?#;,/]{10,40})/i)?.[1].replace(/%[0-9a-f]{2}/gi, '').replace(/\D/g, '').replace(/^(?:00)?(?:91|1)(?=\d{10}$)/, ''); return /^(9876543210|1234567890|0123456789|5551234567|(\d)\2{9})$/.test(d ?? '') ? d : null; };
 function safeIndian(h) { try { return indian(h); } catch { return null; } }

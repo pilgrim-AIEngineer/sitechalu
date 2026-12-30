@@ -2,7 +2,7 @@
 // Nothing about a visitor or a checked address is stored, except the answer for one minute.
 import { BadInput, frame, isPublic, judge, parseHost } from './check.js';
 import { look } from './look.js';
-import { more } from './more.js';
+import { more, shared } from './more.js';
 import { SAY, atCloudflare, dial, quantum } from './quantum.js';
 
 const MAX = 500_000, AGENT = 'Mozilla/5.0 (compatible; Ewoosh-check/1.0; +https://ewoosh.site/)';
@@ -51,12 +51,13 @@ export async function check(raw, { own = '', get = fetch, send = dial, eyes = nu
   if (page.ms > 4000 && page.status < 400) try { page.ms = Math.min(page.ms, (await visit(page.url.href, own, get)).ms); } catch { /* keep the first time */ }
   let findings = judge(page); const opens = findings.find((f) => f.id === 'opens'), html = opens?.level === 'good' && /html/i.test(page.type) && page.body.length > 200;
   // Seen like a phone shows it. If the website sent only an empty frame, the finished page is judged in its place.
-  const phone = html ? await look(page.url.href, eyes, frame(page)) : null, sent = page.body, empty = phone && frame(page); if (empty) { page.looked = true; if (phone.words >= 60) page.body = phone.html; findings = judge(page); }
+  const sent = page.body, empty = html && frame(page), phone = html ? await look(page.url.href, eyes, empty) : null, whole = empty ? phone?.html : sent; if (empty && phone) { page.looked = true; if (phone.words >= 60) page.body = whole; findings = judge(page); }
   if (page.badCert) findings = findings.filter((f) => f.id !== 'certificate').concat({ level: 'warn', id: 'certificate', say: 'The security certificate is not accepted. Many visitors will see a warning page before your website.' });
   if (page.only) findings.push({ level: 'warn', id: 'www', say: `${host} does not work, only ${page.only} does. People who type the other one see an error.` });
-  // WhatsApp and the like never run a page's scripts, so the preview always depends on what was sent.
-  if (html) findings.push(...more(page.body, { cut: page.cut, host: page.url.hostname }).filter((f) => !empty || f.id !== 'preview'), ...(empty ? more(sent, { host: page.url.hostname }).filter((f) => f.id === 'preview') : []));
+  // What Google shows is known only from the finished page. If nobody could look at it, nothing is said about that.
+  const read = whole && html ? more(whole, { cut: page.cut || whole.length >= 400_000, host: page.url.hostname }) : []; if (html) findings.push(...read, ...shared(sent, { cut: page.cut, named: read.some((f) => f.id === 'title') }));
   if (html && eyes && !findings.some((f) => f.id === 'frame')) findings = findings.filter((f) => f.id !== 'phone' || f.level !== 'good').concat(edge(phone, findings.find((f) => f.id === 'phone')));
+  if (phone?.silent) findings.push({ level: 'tip', id: 'privacy', say: 'Your page asks for an email address or phone number, but we saw no word about what happens to it. Say it in one sentence beside the form.' });
   // Last, because it is the least urgent. Good news stands beside the certificate, which is about the same lock.
   if (opens?.level === 'good' && page.url.protocol === 'https:' && !page.badCert) {
     const line = SAY[await quantum(page.url.hostname, send) ?? (await atCloudflare(page.ips, get) ? 'edge' : '')]; if (line) findings.splice(line[0] === 'good' ? findings.findIndex((f) => f.id === 'certificate') + 1 : findings.length, 0, { level: line[0], id: 'quantum', say: line[1] });

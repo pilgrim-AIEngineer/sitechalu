@@ -38,9 +38,23 @@ export async function seen(browser, url, whole = true) {
       for (const e of document.body.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[role=button]')) { const r = e.getBoundingClientRect(); if (r.width >= 8 && r.height >= 8 && shown(e) && over(r, e.parentElement)) out.push({ words: false, name: short(e.innerText || e.getAttribute('aria-label') || e.placeholder || e.title || '') }); }
       return out.slice(0, 20).map((x) => ({ ...x, name: x.name.slice(0, 80) }));
     });
+    // Does it ask for an email address or phone number without one word about what happens to it? Every hint counts, hidden or not,
+    // and so does any link behind which such a word may stand. Rather silent than unfair, so other languages than English are left out.
+    const silent = await page.evaluate(() => {
+      const asks = [...document.querySelectorAll('input:not([type=hidden],[type=search],[type=checkbox],[type=radio]),textarea')].some((e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && (/^(email|tel)$/.test(e.type) || /e-?mail|\btel\b|phone|whatsapp/i.test(`${e.name} ${e.placeholder} ${e.autocomplete} ${e.getAttribute('aria-label') ?? ''}`)); });
+      const text = document.body.innerText, english = (text.match(/\b(the|and|your|you|for|with|to)\b/gi) ?? []).length;
+      if (!asks || english < 4 || english / (text.match(/[\p{L}']+/gu) ?? []).length < 0.035) return false;
+      if ([...document.querySelectorAll('a[href]')].some((a) => /privacy|terms|legal|polic(y|ies)|data.?protection|gdpr|faq|imprint|impressum|datenschutz|confiden/i.test(`${a.getAttribute('href')} ${a.textContent}`))) return false;
+      // Everything that is a piece of its own ends with a mark, so that a label and a button beside it are not read as one sentence.
+      const all = document.body.cloneNode(true); all.querySelectorAll('script,style,noscript,svg').forEach((e) => e.remove()); all.querySelectorAll('p,li,div,td,h1,h2,h3,h4,h5,br,button,label,option,summary').forEach((e) => e.append('\u0001'));
+      const says = /(your|my|user|personal|customer|health|private|all|any|collect\w*|stor\w+|this|the) (\w+ )?(data|details|information|info|emails?|e-mail address|email address|number|photos)|we (will )?(never|don.t|do not|only|just|won.t) (\w+ )?(sell|share|store|keep|save|use|pass|give|collect|track|read|see)|not (be )?(shared|sold|stored|sent|saved|given)|privacy|gdpr|dpdp|hipaa|ccpa|third[- ]part|encrypt/i;
+      // Which mails will come, or what to type, is no word about what happens to the address.
+      const other = /\bspam\b|unsubscribe|^(please )?(enter|type|use|add|provide|forgot|reset|confirm|verify|check) |(send|email|mail|text) you (a |an |the |your )?\w* ?(link|code|email|password|instructions)|^(your |the )?(email|e-mail|phone|details|information)( address| number)?\s?[:*]?$/i;
+      return !all.textContent.replace(/\s+/g, ' ').split(/\u0001|(?<=[.!?]) /).map((l) => l.trim()).some((l) => l.length > 5 && says.test(l) && (/privacy|never (\w+ )?(sell|share|give|pass)|(sell|share|store|keep|save|pass)|(shared|sold|stored|saved)/i.test(l) || !other.test(l)));
+    });
     // The finished page without its programs, drawings and styles, and only if it is needed: words, links and details are read from it.
     const { words, html } = await page.evaluate((whole) => { const words = document.body?.innerText.trim().length ?? 0; if (!whole) return { words, html: '' }; const d = document.documentElement.cloneNode(true); d.querySelectorAll('script:not([type="application/ld+json"]),style,svg,noscript,template,iframe').forEach((e) => e.remove()); return { words, html: d.outerHTML.slice(0, 400_000) }; }, whole);
-    return { by, cut, words, html };
+    return { by, cut, silent, words, html };
   } catch (e) { return { no: String(e?.message).split('\n')[0].slice(0, 80) }; } finally {
     // Others may still be looking at their pages in this browser. Only the last one closes it.
     try { await c?.close(); const all = await (await browser.newBrowserCDPSession()).send('Target.getTargets'); if (all.targetInfos.filter((t) => t.type === 'page').length < 2) await browser.close(); } catch { await browser.close().catch(() => {}); }

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { frame, judge } from './check.js';
 import { look } from './look.js';
 import { check, edge } from './worker.js';
+import { shared } from './more.js';
 
 const words = 'We mend bicycles in our small workshop by the river, every day from nine to six, and lend you one meanwhile.';
 const shell = '<!doctype html><title>Workshop</title><meta name="viewport" content="width=device-width"><meta name="description" content="Bicycles"><div id="root"></div><script src="/app.js"></script>' + ' '.repeat(100);
@@ -25,6 +26,23 @@ test('with the browser, the finished page is judged, but the preview still depen
 test('a page that was not seen on a phone is not called fine there, and the rest still counts', async () => {
   const none = eyes([], [{ ...FREE, usedBrowserTimeSeconds: 600 }]), r = await run(`${shell}<p>${words}</p>`, none); assert.equal(r.verdict, 'open'); assert.deepEqual(r.findings.filter((f) => f.id === 'phone').map((f) => f.level), ['unknown']);
   const f = await run(shell, none); assert.equal(f.verdict, 'unsure'); assert.equal(f.findings.filter((x) => x.level === 'unknown').length, 1); assert.equal(line(await run(`${shell}<p>${words}</p>`, null), 'phone').level, 'good');
+});
+test('the building tool\'s picture and a form without a word about it are named', async () => {
+  const body = `${shell}<meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png"><p>${words}</p>`, r = await run(body, eyes([page('', { silent: true })]));
+  assert.equal(line(r, 'preview').level, 'warn'); assert.match(line(r, 'preview').say, /building tool's picture/); assert.equal(line(r, 'privacy').level, 'tip'); assert.equal(r.findings.filter((f) => f.id === 'preview').length, 1);
+  const own = await run(body.replace('https://lovable.dev/opengraph-image-p98pqg.png', 'https://shop.com/opengraph-image.png'), eyes([page('', { silent: false })])); assert.equal(line(own, 'preview'), undefined); assert.equal(line(own, 'privacy'), undefined); assert.equal(own.verdict, 'open');
+});
+test('a shared link is judged by what was sent, and Google only by the finished page', async () => {
+  const sent = shell.replace('<title>Workshop</title>', '<title>Lovable App</title>'), done = page(`<html><head><title>Bicycle workshop</title><meta name="description" content="We mend bicycles"></head><body><p>${words}</p></body></html>`);
+  const says = (r, id) => r.findings.filter((f) => f.id === id).map((f) => f.say);
+  // The scripts replace the title in time for Google, but not for WhatsApp.
+  const seen = await run(sent, eyes([done])); assert.deepEqual(says(seen, 'title'), []); assert.deepEqual(says(seen, 'preview'), ['When your link is shared, WhatsApp shows the building tool\'s words, not yours: "Lovable App".']);
+  // Nobody could look: nothing is claimed about Google.
+  const blind = await run(sent, null); assert.deepEqual(says(blind, 'title'), []); assert.deepEqual(says(blind, 'description'), []); assert.equal(says(blind, 'preview').length, 1); assert.equal(blind.verdict, 'unsure');
+  // One title without lines of its own for shared links is one fault, not two.
+  const still = await run(sent, eyes([page(`<html><head><title>Lovable App</title></head><body><p>${words}</p></body></html>`)])); assert.equal(says(still, 'title').length, 1); assert.match(says(still, 'preview')[0], /^Set a photo/);
+  const all = shared('<title>Shop</title><meta property="og:title" content="Lovable App"><meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png">'); assert.equal(all[0].say, 'When your link is shared, WhatsApp shows the building tool\'s picture and words, not yours: "Lovable App".');
+  assert.deepEqual(shared('<title>Shop</title><meta property="og:image" content="/me.jpg">'), []); assert.deepEqual(shared('<title>Shop</title>', { cut: true }), []);
 });
 test('an ordinary page is judged by what was sent, not by what others add to it later', async () => {
   const r = await run(`${shell}<p>${words}</p>`, eyes([page(`<p>${words}</p><p>online casino</p>`)])); assert.equal(line(r, 'hacked').level, 'good'); assert.equal(r.verdict, 'open');
