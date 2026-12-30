@@ -50,6 +50,10 @@ test('phone numbers are judged by the rules of their own country', () => {
   assert.match(say('<a href="https://wa.me/9175551234">Chat</a>')[0], /Put your country code in front/); assert.match(say('<p>Varanasi</p><a href="https://wa.me/9175551234">Chat</a>')[0], /Put 91 in front/);
   for (const h of ['tel:9876543210', 'tel:+91 98765 43210', 'https://wa.me/919999999999?text=Hi', 'tel:1234567890']) assert.match(say(`<a href="${h}">Call</a>`, 'hotel.in')[0], /sample number/, h); assert.deepEqual(say('<a href="tel:+919415012345">Call</a>', 'hotel.in'), []);
 });
+test('a complete WhatsApp number from Singapore is not called incomplete', () => {
+  const ids = (n, host = '') => more(`<a href="https://wa.me/${n}">Chat</a>`, { host }).filter((f) => f.id === 'whatsapp').length;
+  for (const n of ['6591234567', '6421234567', '9607771234', '19175551234', '447700900123']) assert.equal(ids(n, 'shop.com'), 0, n); for (const n of ['9175551234', '8005551234', '12345']) assert.equal(ids(n, 'shop.com'), 1, n); for (const n of ['6591234567', '9415012345']) assert.equal(ids(n, 'shop.in'), 1, n);
+});
 test('a page written to jam the reader is still read quickly', () => {
   for (const s of ['<', '<!--', '<a ', '<a href="tel:1">', '<script ', '<script></SCRIPT>', '<meta ', '<meta >', '<title>', '<title></title', ' ', '9', '&', 'the ', 'offer valid until ', 'https://wa.me/', '<svg><p>', '</']) { const page = s.repeat(500_000 / s.length); const t = performance.now(); scan(page); more(page); assert.ok(performance.now() - t < 400, `${s}: ${performance.now() - t} ms`); }
 });

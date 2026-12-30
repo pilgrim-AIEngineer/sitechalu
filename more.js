@@ -15,7 +15,7 @@ export function english(html, text) {
   const words = text.toLowerCase().match(/\p{L}+/gu) ?? []; return words.length < 20 || words.filter((w) => SMALL.test(w)).length / words.length > 0.05;
 }
 // Our rules for phone numbers are the Indian ones. They must not judge a number in Boston or Berlin.
-const INDIA = /₹|\bINR\b|\bindian?\b|\+91\b|\bRs\.? ?\d|\b(uttar pradesh|madhya pradesh|andhra pradesh|himachal|uttarakhand|jharkhand|chhattisgarh|maharashtra|karnataka|tamil nadu|kerala|gujarat|rajasthan|punjab|haryana|bihar|west bengal|telangana|odisha|assam|goa|delhi|mumbai|bengaluru|bangalore|kolkata|chennai|hyderabad|pune|ahmedabad|varanasi|kashi|jaipur|lucknow|noida|gurugram|gurgaon|indore|bhopal|patna|surat)\b/i;
+export const INDIA = /₹|\bINR\b|\bindian?\b|\+91\b|\bRs\.? ?\d|\b(uttar pradesh|madhya pradesh|andhra pradesh|himachal|uttarakhand|jharkhand|chhattisgarh|maharashtra|karnataka|tamil nadu|kerala|gujarat|rajasthan|punjab|haryana|bihar|west bengal|telangana|odisha|assam|goa|delhi|mumbai|bengaluru|bangalore|kolkata|chennai|hyderabad|pune|ahmedabad|varanasi|kashi|jaipur|lucknow|noida|gurugram|gurgaon|indore|bhopal|patna|surat)\b/i;
 const MONTHS = 'jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';
 // A promise with a date that has passed. Only wording that clearly sets an end counts: a news item from last year is not a fault.
 export function ended(text, today = new Date()) {
@@ -47,7 +47,7 @@ export function more(html, { today = new Date(), cut = false, host = '' } = {}) 
   if (!title) { if (!cut) add('warn', 'title', 'Your page has no name, so Google has to make one up.'); } else if (STARTER.test(title) || STARTER.test(desc ?? '')) add('warn', 'title', `Google shows the building tool's words, not yours: "${short(STARTER.test(title) ? title : desc)}".`);
   const tel = links.filter((h) => /^tel:/i.test(h)).map((h) => ({ h, n: safeIndian(h) })).find((x) => x.n && !x.n.foreign && !x.n.ok && (india || x.n.d.length === 0 || x.n.d.length > 15));
   if (tel) add('bad', 'call', `A call button holds a number that cannot be dialled: ${short(tel.h.slice(4))}.`);
-  const chat = links.map((h) => h.match(/^(?:https?:)?\/\/(?:www\.)?wa\.me\/\+?(\d+)\/?(?:\?|$)/i) ?? h.match(/^(?:https?:)?\/\/api\.whatsapp\.com\/send\/?\?(?:[^#]*&)?phone=(?:\+|%2B)?(\d+)/i)).filter(Boolean).map((m) => m[1]).find((n) => n.length === 10 && /^[6-9]/.test(n) || n.length < 8);
+  const chat = links.map((h) => h.match(/^(?:https?:)?\/\/(?:www\.)?wa\.me\/\+?(\d+)\/?(?:\?|$)/i) ?? h.match(/^(?:https?:)?\/\/api\.whatsapp\.com\/send\/?\?(?:[^#]*&)?phone=(?:\+|%2B)?(\d+)/i)).filter(Boolean).map((m) => m[1]).find((n) => noCountry(n, india));
   if (chat) add('bad', 'whatsapp', `Your WhatsApp button has no country code (${chat}), so the chat does not open. Put ${india ? '91' : 'your country code'} in front.`);
   const sample = !tel && !chat && links.map((h) => h.match(/^(?:tel:|(?:https?:)?\/\/(?:www\.)?wa\.me\/)[\s+(]*(?:91)?[-\s)]*((?:\d[-\s]?){10})(?:\/?(?:\?|$))/i)?.[1].replace(/\D/g, '')).find((n) => /^(9876543210|1234567890|0123456789|(\d)\2{9})$/.test(n ?? ''));
   if (sample) add('warn', 'sample', `A call or WhatsApp button seems to hold a sample number (${sample}). Is it yours?`);
@@ -58,4 +58,6 @@ export function more(html, { today = new Date(), cut = false, host = '' } = {}) 
   if (!details && !cut && (india || links.some((h) => /^tel:|wa\.me\//i.test(h)) || /\b(opening hours|open (daily|today|mon)|visit us|directions)\b/i.test(text))) add('tip', 'details', 'Give Google your name, address, phone and hours in its own format.');
   return f;
 }
+// A WhatsApp number without its country code. A complete number from Singapore or New Zealand also has ten digits, so outside India such a number is left alone.
+export const noCountry = (n, india) => n.length < 8 || n.length === 10 && /^[6-9]/.test(n) && (india || !/^(6[4-9]|960)/.test(n));
 function safeIndian(h) { try { return indian(h); } catch { return null; } }
