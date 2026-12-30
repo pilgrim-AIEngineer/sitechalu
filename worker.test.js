@@ -45,3 +45,9 @@ test('the address answers only our own page, and only for reading', async () => 
   assert.equal((await ask('/api/check?site=a.com', { method: 'POST' })).status, 405); assert.equal((await ask('/api/check?site=a.com', { headers: { 'sec-fetch-site': 'cross-site' } })).status, 403); for (const s of ['', '127.0.0.1', 'localhost', '%00', 'a.com:22']) assert.equal((await ask(`/api/check?site=${s}`)).status, 400, s);
   const full = await worker.fetch(new Request('https://sitechalu.in/api/check?site=a.com'), { LIMIT: { limit: async () => ({ success: false }) } }, {}); assert.equal(full.status, 429);
 });
+test('a server that only turns our checker away is not called broken', async () => {
+  const away = (status) => ({ 'https://a.com/': { status, body: `error code: ${status}` }, 'http://a.com/': { status, body: `error code: ${status}` } });
+  for (const status of [520, 521, 522, 523, 524, 530]) { const r = await check('a.com', { get: net({ 'a.com': PUB }, away(status)) }); assert.equal(r.verdict, 'unsure', status); assert.deepEqual([...ids(r, 'bad'), ...ids(r, 'good')], [], status); }
+  const seen = await check('a.com', { get: net({ 'a.com': PUB, '34.216.184.93.origin.asn.cymru.com': ['13335 | 93.184.216.0/24 | US'] }, away(522)) }); assert.equal(seen.verdict, 'shut'); assert.match(seen.findings[0].say, /Cloudflare cannot reach/);
+});
+test('a website that only lacks https is told so, not called broken', async () => { const r = await check('a.com', { get: net({ 'a.com': PUB }, { 'https://a.com/': { status: 521 }, 'http://a.com/': { body: good } }) }); assert.equal(r.verdict, 'warn'); assert.deepEqual(ids(r, 'warn'), ['certificate']); assert.deepEqual(ids(r, 'bad'), []); });
