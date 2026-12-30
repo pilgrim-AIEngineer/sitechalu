@@ -65,5 +65,5 @@ export function more(html, { today = new Date(), cut = false, host = '' } = {}) 
 // A WhatsApp number without its country code. A complete number from Singapore or New Zealand also has ten digits, so outside India such a number is left alone.
 export const noCountry = (n, india) => n.length < 8 || n.length === 10 && /^[6-9]/.test(n) && (india || !/^(6[4-9]|960)/.test(n));
 // 9876543210, (555) 123-4567 and the like: numbers that stand in templates until somebody puts in the real one.
-const sampleNumber = (h) => { const d = h.match(/^(?:tel:|(?:https?:)?\/\/(?:www\.)?wa\.me\/)([^?#;,/]{10,40})/i)?.[1].replace(/%[0-9a-f]{2}/gi, '').replace(/\D/g, '').replace(/^(?:00)?(?:91|1)(?=\d{10}$)/, ''); return /^(9876543210|1234567890|0123456789|5551234567|(\d)\2{9})$/.test(d ?? '') ? d : null; };
+export const sampleNumber = (h) => { const d = h.match(/^(?:tel:|(?:https?:)?\/\/(?:www\.)?wa\.me\/)([^?#;,/]{10,40})/i)?.[1].replace(/%[0-9a-f]{2}/gi, '').replace(/\D/g, '').replace(/^(?:00)?(?:91|1)(?=\d{10}$)/, ''); return /^(9876543210|1234567890|0123456789|5551234567|(\d)\2{9})$/.test(d ?? '') ? d : null; };
 function safeIndian(h) { try { return indian(h); } catch { return null; } }
