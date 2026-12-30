@@ -1,6 +1,7 @@
 // The same check, run at Cloudflare. Pages are served by Cloudflare itself; only /api/check reaches this code.
 // Nothing about a visitor or a checked address is stored, except the answer for one minute.
-import { BadInput, isPublic, judge, parseHost } from './check.js';
+import { BadInput, frame, isPublic, judge, parseHost } from './check.js';
+import { look } from './look.js';
 import { more } from './more.js';
 import { SAY, atCloudflare, dial, quantum } from './quantum.js';
 
@@ -40,7 +41,7 @@ async function visit(start, own, get, wait = 20_000) {
 const SHUT = { private: 'That address points inside a private network, so visitors cannot reach it.', nodomain: 'This address does not exist. The domain may have expired, or there is a spelling mistake.', noaddress: 'The domain exists but is not connected to any website.' };
 const UNSURE = { ourside: 'We could not look up this address just now. This says nothing about your site. Please try again.', loop: 'The website kept sending our checker from page to page. Please open it yourself to see if visitors get through.', redirect: 'The website sends visitors to an address we cannot follow. Please open it yourself.', timeout: 'The website did not answer us in time. It may be down or very slow, or it may turn away automatic checks like ours. Please open it yourself to see.', connect: 'We could not connect to the website. It may be down, or it may turn away automatic checks like ours. Please open it yourself to see.' };
 
-export async function check(raw, { own = '', get = fetch, send = dial } = {}) {
+export async function check(raw, { own = '', get = fetch, send = dial, eyes = null } = {}) {
   const host = parseHost(raw); if (mine(host, own)) throw new BadInput('That is this website. Type the address of yours.');
   const attempt = async (h) => { try { return { ...(await visit(`https://${h}/`, own, get)), startedSecure: true }; } catch (e) { if (!['certificate', 'connect', 'timeout'].includes(e.kind)) throw e; let p; try { p = await visit(`http://${h}/`, own, get, e.kind === 'timeout' ? 8000 : 20_000); } catch (e2) { throw e2.kind && e2.kind !== 'certificate' ? e2 : e; } return { ...p, startedSecure: false, badCert: e.kind === 'certificate' }; } };
   let page, first; try { page = await attempt(host); } catch (e) { first = e; }
@@ -48,16 +49,30 @@ export async function check(raw, { own = '', get = fetch, send = dial } = {}) {
   if (!page) { const k = first.kind ?? 'connect'; return k === 'certificate' ? { host, verdict: 'warn', findings: [{ level: 'warn', id: 'certificate', say: 'The security certificate is not accepted. Many visitors will see a warning page before your website.' }] } : SHUT[k] ? { host, verdict: 'shut', findings: [{ level: 'bad', id: 'opens', say: SHUT[k] }] } : { host, verdict: 'unsure', findings: [{ level: 'unknown', id: 'opens', say: UNSURE[k] ?? UNSURE.connect }] }; }
   // One slow answer can be bad luck, so a slow site is timed once more and gets the better of the two.
   if (page.ms > 4000 && page.status < 400) try { page.ms = Math.min(page.ms, (await visit(page.url.href, own, get)).ms); } catch { /* keep the first time */ }
-  let findings = judge(page); const opens = findings.find((f) => f.id === 'opens');
+  let findings = judge(page); const opens = findings.find((f) => f.id === 'opens'), html = opens?.level === 'good' && /html/i.test(page.type) && page.body.length > 200;
+  // Seen like a phone shows it. If the website sent only an empty frame, the finished page is judged in its place.
+  const phone = html ? await look(page.url.href, eyes, frame(page)) : null, sent = page.body, empty = phone && frame(page); if (empty) { page.looked = true; if (phone.words >= 60) page.body = phone.html; findings = judge(page); }
   if (page.badCert) findings = findings.filter((f) => f.id !== 'certificate').concat({ level: 'warn', id: 'certificate', say: 'The security certificate is not accepted. Many visitors will see a warning page before your website.' });
   if (page.only) findings.push({ level: 'warn', id: 'www', say: `${host} does not work, only ${page.only} does. People who type the other one see an error.` });
-  if (opens?.level === 'good' && /html/i.test(page.type) && page.body.length > 200) findings.push(...more(page.body, { cut: page.cut, host: page.url.hostname }));
+  // WhatsApp and the like never run a page's scripts, so the preview always depends on what was sent.
+  if (html) findings.push(...more(page.body, { cut: page.cut, host: page.url.hostname }).filter((f) => !empty || f.id !== 'preview'), ...(empty ? more(sent, { host: page.url.hostname }).filter((f) => f.id === 'preview') : []));
+  if (html && eyes && !findings.some((f) => f.id === 'frame')) findings = findings.filter((f) => f.id !== 'phone' || f.level !== 'good').concat(edge(phone, findings.find((f) => f.id === 'phone')));
   // Last, because it is the least urgent. Good news stands beside the certificate, which is about the same lock.
   if (opens?.level === 'good' && page.url.protocol === 'https:' && !page.badCert) {
     const line = SAY[await quantum(page.url.hostname, send) ?? (await atCloudflare(page.ips, get) ? 'edge' : '')]; if (line) findings.splice(line[0] === 'good' ? findings.findIndex((f) => f.id === 'certificate') + 1 : findings.length, 0, { level: line[0], id: 'quantum', say: line[1] });
   }
   const rank = { bad: 0, warn: 1, unknown: 2, tip: 3, good: 4 }; findings.sort((a, b) => rank[a.level] - rank[b.level]); const has = (l) => findings.some((f) => f.level === l);
-  return { host, verdict: has('bad') ? 'shut' : has('unknown') ? 'unsure' : has('warn') ? 'warn' : 'open', findings };
+  return { host, verdict: has('bad') ? 'shut' : findings.some((f) => f.level === 'unknown' && f.id !== 'phone') ? 'unsure' : has('warn') ? 'warn' : 'open', findings };
+}
+
+// Dragged sideways by a few pixels is nothing a visitor notices.
+export function edge(phone, set) {
+  if (!phone || phone.by === null) return [{ level: 'unknown', id: 'phone', say: 'We could not open your page like a phone does just now. Please look at it on your own phone.' }];
+  const { by, cut } = phone;
+  const of = cut.some((x) => x.words) ? cut.filter((x) => x.words) : cut, { name } = of.find((x) => x.name.length > 2 && x.name.length <= 40) ?? of.find((x) => x.name) ?? { name: '' };
+  if (by > 8 && of.length) return [{ level: 'warn', id: 'edge', say: `On a phone, the edge of the screen cuts off ${of[0].words ? 'words' : 'a button'}${name ? `, for example "${name.slice(0, 40)}"` : ''}.` }];
+  if (by > 8) return [{ level: 'tip', id: 'edge', say: 'On a phone, the page can be dragged sideways and shows an empty strip. Nothing is cut off, but it looks unfinished.' }];
+  return set?.level === 'good' ? [{ level: 'good', id: 'phone', say: 'The page fits the screen of a phone.' }] : [];
 }
 
 export default {
@@ -67,7 +82,7 @@ export default {
     const who = req.headers.get('cf-connecting-ip') ?? 'local'; const room = env.LIMIT ? await env.LIMIT.limit({ key: who }).catch(() => ({ success: true })) : { success: true }; if (!room.success) return say(429, { error: 'Too many checks just now. Please try again in a minute.' }, { 'retry-after': '60' });
     try {
       const host = parseHost(url.searchParams.get('site')), key = new Request(`https://cache.local/check/${host}`), old = await caches.default.match(key).catch(() => null); if (old) return say(200, await old.json());
-      const r = await check(host, { own: url.hostname }); if (r.verdict !== 'unsure') ctx.waitUntil(caches.default.put(key, new Response(JSON.stringify(r), { headers: { 'cache-control': 'max-age=60' } })).catch(() => {})); return say(200, r);
+      const r = await check(host, { own: url.hostname, eyes: env.BROWSER }); if (!r.findings.some((f) => f.level === 'unknown')) ctx.waitUntil(caches.default.put(key, new Response(JSON.stringify(r), { headers: { 'cache-control': 'max-age=60' } })).catch(() => {})); return say(200, r);
     } catch (e) { if (e instanceof BadInput) return say(400, { error: e.message }); console.error('check failed:', e?.name); return say(500, { error: 'The check failed on our side. Please try again.' }); }
   },
 };

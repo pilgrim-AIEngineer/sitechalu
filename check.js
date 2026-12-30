@@ -102,6 +102,8 @@ async function visit(start, deadline) {
 
 const GAMBLING = /\b(slot gacor|gacor|togel|slot88|maxwin|1xbet|mostbet|pin-?up casino|online casinos?|casino online|situs judi|judi online|toto macau|bandar slot)\b/gi;
 
+// An app that is built in the visitor's browser sends only an empty frame. Then nothing on it was read, so nothing on it may be called fine.
+export const frame = (page) => page.status < 400 && !page.cut && /<script/i.test(page.body) && scan(page.body).text.length < 60;
 // bad: visitors are being lost now. warn: worth fixing. good: fine.
 export function judge(page) {
   const { status, body, ms, tls, startedSecure } = page;
@@ -138,12 +140,15 @@ export function judge(page) {
   else if (/maintenance|coming soon|under construction/i.test(head) && text.length < 800) add('warn', 'opens', 'Your website shows a "maintenance" or "coming soon" page.');
   else if (status >= 500) add('warn', 'opens', `Your page opens, but the server also sends an error code (${status}). Google may drop such pages.`);
   else if (text.length < 10 && !/<(script|img|svg|iframe|frame)/i.test(body)) add('bad', 'opens', 'Your website opens to an empty page.');
-  else add('good', 'opens', 'Your website opens.');
+  else if (frame(page)) {
+    add('good', 'opens', 'Your website answers.');
+    add('unknown', 'frame', page.looked ? 'We opened your page like a phone does, and it showed almost no words. Please open it on your own phone and see if everything is there.' : 'We saw almost no words on your page. They probably appear only after its scripts have run, and we could not run them this time. Please try again later, or open it on your phone.');
+  } else add('good', 'opens', 'Your website opens.');
 
   GAMBLING.lastIndex = 0;
   if (GAMBLING.test(title) || spam >= 3) add('bad', 'hacked', 'The page contains online gambling words. If you did not put them there, your website has probably been hacked.');
   else if (spam) add('warn', 'hacked', 'We found a gambling word on the page. If you did not put it there, someone may have got into your website.');
-  else if (!broken && status < 400) add('good', 'hacked', 'No gambling spam on your home page.');
+  else if (!broken && status < 400 && !frame(page)) add('good', 'hacked', 'No gambling spam on your home page.');
   GAMBLING.lastIndex = 0;
 
   if (!broken && status < 400) {

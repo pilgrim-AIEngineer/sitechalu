@@ -376,7 +376,7 @@ const idle=msg.textContent;
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();const site=$('site').value.trim();if(!site){$('site').value='';$('site').reportValidity();return}
   if(!auto){window.open('https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, please check my website: ${site}`),'_blank','noopener');return}
-  go.disabled=true;msg.textContent='Checking. A broken website can take 30 seconds to answer.';
+  go.disabled=true;msg.textContent='Checking. We also open your page like a phone does, so this can take 30 seconds.';
   try{const r=await fetch('/api/check?site='+encodeURIComponent(site)),d=await r.json();if(!r.ok)throw new Error(d.error||'The check failed. Please try again.');
     $('host').textContent=d.host;$('share').textContent='Share this result';$('list').replaceChildren(...d.findings.map(f=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=word[f.level];b.className=f.level;const t=document.createElement('span');t.textContent=f.say;if(guide[f.id]&&(f.level==='bad'||f.level==='warn')){const g=document.createElement('a');[g.href,g.textContent]=guide[f.id];g.target='_blank';t.append(' ',g)}li.append(b,t);return li}));
     const ok=d.verdict==='open',ask=$('ask');ask.textContent=ok?'See the full test, ₹999':'Ask me on WhatsApp';if(ok){ask.href='#test';ask.removeAttribute('target')}else{ask.target='_blank';ask.href='https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, Ewoosh checked ${d.host} and said: ${d.findings[0].say} Please have a look.`)}

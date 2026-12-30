@@ -1,0 +1,70 @@
+// Opens the home page the way a phone does, in a real browser that Cloudflare lends us: 10 minutes a day, at no cost.
+// Many new apps send only an empty frame and build the page in the visitor's browser. And only a real browser
+// can see whether the edge of a phone cuts words off.
+// It only looks: nothing is typed or pressed, and no request that could change something is let through.
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Runs beside the browser at Cloudflare, not in this worker, so it may use nothing from outside itself.
+export async function seen(browser, url, whole = true) {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms)), bare = (u) => new URL(u).hostname.replace(/^www\./, '');
+  let c; try {
+    c = await browser.newContext({ viewport: { width: 393, height: 780 }, isMobile: true, hasTouch: true, locale: 'en-US', serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Mobile Safari/537.36 Ewoosh-check/1.0 (+https://ewoosh.site/)' });
+    // Never our own address either: a page could otherwise make the checker check itself in circles.
+    await c.route('**/*', (r) => { const q = r.request(); return (/^(GET|HEAD|OPTIONS)$/.test(q.method()) && q.resourceType() !== 'media' && !/^https?:\/\/([^/]*\.)?(ewoosh\.site|sitechalu\.workers\.dev)[/:]/i.test(q.url()) ? r.continue() : r.abort()).catch(() => {}); });
+    // When a second check joins this browser, the phone's size is lost without a word, and every page would seem to fit. So the page itself keeps watch.
+    await c.addInitScript(() => { if (top !== window) return; const look = () => { if (screen.width !== 393) window.__resized = true; }; look(); setInterval(look, 40); });
+    const page = await c.newPage(); page.on('dialog', (d) => d.dismiss().catch(() => {}));
+    const a = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 12_000 }); if (!a || a.status() >= 400) return { no: `status ${a?.status()}` };
+    await page.waitForLoadState('load', { timeout: 5000 }).catch(() => {});
+    // The words arrive in steps. The page is ready when no new ones have come for a second, at the latest after seven.
+    for (let n = -1, same = 0, end = Date.now() + 7000; same < 3 && Date.now() < end; await wait(350)) { const now = await page.evaluate(() => document.body?.innerText.trim().length ?? 0).catch(() => 0); same = now && now === n ? same + 1 : 0; n = now; }
+    if (bare(page.url()) !== bare(url)) return { no: 'went elsewhere' };
+    if (/^(just a moment|attention required|access denied)|verify(ing)? (that )?you are (a )?human|security checkpoint/i.test(`${await page.title()}\n${await page.evaluate(() => document.body?.innerText.slice(0, 300) ?? '')}`)) return { no: 'turned away' };
+    await page.evaluate(async () => { for (let y = 0; y < Math.min(document.body.scrollHeight, 8000); y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 80)); } scrollTo(0, 0); await new Promise((r) => setTimeout(r, 400)); });
+    // The system letters of this browser are up to a quarter wider than those of a phone, so words would seem to stick out. An Android phone shows Roboto there, and so do we.
+    await page.evaluate(async () => { for (const e of document.querySelectorAll('body,body *')) { const f = getComputedStyle(e).fontFamily; if (/\bsystem-ui\b/.test(f)) e.style.setProperty('font-family', f.replace(/\bsystem-ui\b/g, 'Roboto'), 'important'); } await document.fonts.ready; });
+    // How far can a finger drag the page sideways? Measured twice, because something may still be moving in.
+    const slide = () => page.evaluate(async () => { const y = scrollY; scrollTo(1e5, y); await new Promise((r) => setTimeout(r, 350)); const by = Math.round(scrollX + innerWidth - visualViewport.width); scrollTo(0, y); return by; });
+    let by = await slide(); if (by > 8) { await wait(1200); by = Math.min(by, await slide()); }
+    if (await page.evaluate(() => screen.width !== 393 || window.__resized !== undefined)) by = null;
+    // Then: does the edge cut through words or buttons, or is there only an empty strip? It measures the letters themselves,
+    // and leaves out whatever a parent hides or scrolls on its own.
+    const cut = by === null || by <= 8 ? [] : await page.evaluate(() => {
+      const W = visualViewport.width, out = [], shown = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }), short = (s) => s.replace(/\s+/g, ' ').trim();
+      const over = (r, e) => { let { left, right } = r; for (let q = e; q && q !== document.body; q = q.parentElement) if (getComputedStyle(q).overflowX !== 'visible') { const b = q.getBoundingClientRect(); left = Math.max(left, b.left); right = Math.min(right, b.right); } return right > left && right > W + 3; };
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), box = document.createRange();
+      for (let t; (t = walk.nextNode());) { const s = short(t.textContent), e = t.parentElement; if (s.length < 2 || !e || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(e.tagName) || !shown(e)) continue; box.selectNodeContents(t); if ([...box.getClientRects()].some((r) => r.width > 1 && r.height > 1 && over(r, e))) out.push({ words: true, name: s }); }
+      for (const e of document.body.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[role=button]')) { const r = e.getBoundingClientRect(); if (r.width >= 8 && r.height >= 8 && shown(e) && over(r, e.parentElement)) out.push({ words: false, name: short(e.innerText || e.getAttribute('aria-label') || e.placeholder || e.title || '') }); }
+      return out.slice(0, 20).map((x) => ({ ...x, name: x.name.slice(0, 80) }));
+    });
+    // The finished page without its programs, drawings and styles, and only if it is needed: words, links and details are read from it.
+    const { words, html } = await page.evaluate((whole) => { const words = document.body?.innerText.trim().length ?? 0; if (!whole) return { words, html: '' }; const d = document.documentElement.cloneNode(true); d.querySelectorAll('script:not([type="application/ld+json"]),style,svg,noscript,template,iframe').forEach((e) => e.remove()); return { words, html: d.outerHTML.slice(0, 400_000) }; }, whole);
+    return { by, cut, words, html };
+  } catch (e) { return { no: String(e?.message).split('\n')[0].slice(0, 80) }; } finally {
+    // Others may still be looking at their pages in this browser. Only the last one closes it.
+    try { await c?.close(); const all = await (await browser.newBrowserCDPSession()).send('Target.getTargets'); if (all.targetInfos.filter((t) => t.type === 'page').length < 2) await browser.close(); } catch { await browser.close().catch(() => {}); }
+  }
+}
+
+// Cloudflare lends one new browser every 20 seconds and 600 seconds a day. So whoever comes while one is open shares it.
+// The words of a shared page are right, but its phone size is not: by is null then, and the check says that it did not see the page on a phone.
+// Near the end of the day only pages that cannot be read without a browser (must) still get one.
+// Gives null when there was no browser for us or the website turned it away. The check then says what it could not see.
+export async function look(url, eyes, must = false) {
+  if (!eyes?.script) return null; const no = (why) => { console.warn('not seen:', why); return null; };
+  const code = `async ({ browser }) => (${seen})(browser, ${JSON.stringify(url)}, ${must})`, end = Date.now() + (must ? 20_000 : 5000);
+  try {
+    for (;;) {
+      const now = await eyes.limits(), open = now.activeSessions.map((s) => s.sessionId ?? s.id ?? s), mine = open[Math.floor(Math.random() * open.length)];
+      if (now.usedBrowserTimeSeconds > (must ? 595 : 450)) return no('used up for today');
+      if (mine || now.allowedBrowserAcquisitions > 0) {
+        const r = await eyes.script(code, { library: 'playwright', timeout: 40_000, ...(mine ? { sessionId: mine } : { keepAlive: 10_000 }) }), got = r.ok ? (await r.json()).result : null;
+        if (got && got.no === undefined) return got;
+        // 404, 410 or "closed": the others were done and closed it. 429: somebody was faster. Both are worth another try.
+        if (got ? !/closed/i.test(got.no) : ![404, 410, 429].includes(r.status)) return no(got?.no ?? r.status);
+      }
+      if (Date.now() > end) return no('busy'); await wait(Math.min(Math.max(now.timeUntilNextAllowedBrowserAcquisition, 500), 2500));
+    }
+  } catch (e) { return no(e?.message); }
+}
