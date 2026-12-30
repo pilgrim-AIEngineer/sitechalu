@@ -34,8 +34,21 @@ test('a slow first answer is measured again', async () => { let n = 0; const bas
 test('faults in the page are named, look-alikes are not', () => {
   const say = (add) => more(good + add, { today: new Date(2026, 11, 28) }).map((f) => f.id);
   assert.deepEqual(say('<a href="tel:+9198765">Call</a>'), ['call']); assert.deepEqual(say('<a href="https://wa.me/9876543210">Chat</a>'), ['whatsapp']); assert.deepEqual(say('<p>Lorem ipsum dolor</p>'), ['filler']); assert.deepEqual(say('<p>Offer valid till 15 October 2026</p>'), ['ended']); assert.deepEqual(say('<p>Luxury accomodation</p>'), ['spelling']);
-  assert.deepEqual(say('<a href="tel:+919876543210">Call</a><a href="tel:108">108</a><a href="tel:+442071838750">UK</a><a href="https://wa.me/919876543210">Chat</a><p>Offer valid till 15 January 2027. 24 hours.</p><!-- lorem ipsum --><script>"accomodation"</script>'), []);
+  assert.deepEqual(say('<a href="tel:+919415012345">Call</a><a href="tel:108">108</a><a href="tel:+442071838750">UK</a><a href="https://wa.me/919415012345">Chat</a><p>Offer valid till 15 January 2027. 24 hours.</p><!-- lorem ipsum --><script>"accomodation"</script>'), []);
   assert.deepEqual(more('<title>Vite + React</title><meta name="robots" content="noindex">').map((f) => f.id).slice(0, 2), ['noindex', 'title']); assert.deepEqual(more('<p>Hello</p>', { cut: true }), []);
+});
+test('good pages from other countries and good English are left alone', () => {
+  const ids = (html, host = '') => more(html, { host }).filter((f) => f.level !== 'tip').map((f) => f.id), page = (body, lang = 'en') => `<html lang="${lang}"><title>Shop</title><body>${body}</body></html>`, many = 'Nous vous proposons des tarifs simples et des conseils utiles pour toutes les femmes qui veulent avancer dans leur vie avec plus de confiance et de plaisir chaque jour de la semaine sans pression ni jugement. ';
+  assert.deepEqual(ids(page('<h3>Informations</h3>', 'fr')), []); assert.deepEqual(ids(page(`<p>${many}</p><h3>Informations</h3>`)), []); assert.deepEqual(ids(page('<p>More informations</p>')), ['spelling']);
+  assert.deepEqual(ids(page('<p>We send opt-in in-app updates. Sign in in seconds.</p>')), []); assert.deepEqual(ids(page('<p>Rooms in in Varanasi</p>')), ['spelling']);
+  assert.deepEqual(ids(page('<p>The managment team</p>'), 'mymanagment.net'), []); assert.deepEqual(ids(page('<p>The managment team</p>'), 'hotel.in'), ['spelling']);
+  assert.deepEqual(ids(page('<span>you@company.com</span><p>It uses your business name and keyword.</p>')), []); assert.deepEqual(ids(page('<p>info@example.com</p>')), ['made-up']); assert.deepEqual(ids(page('<p>Call (303) 555-0142</p>')), []); assert.deepEqual(ids(page('<p>Call (555) 123-4567</p>')), ['made-up']); assert.deepEqual(ids(page('<p>© 2024 Your Company Name</p>')), ['made-up']);
+});
+test('phone numbers are judged by the rules of their own country', () => {
+  const say = (html, host = '') => more(html, { host }).filter((f) => ['call', 'whatsapp', 'sample'].includes(f.id)).map((f) => f.say);
+  assert.deepEqual(say('<a href="tel:18557055828">(855) 705-5828</a>'), []); assert.deepEqual(say('<a href="tel:030123456">Berlin</a>'), []); assert.equal(say('<a href="tel:030123456">Call</a>', 'hotel.in').length, 1); assert.equal(say('<a href="tel:">Call</a>').length, 1);
+  assert.match(say('<a href="https://wa.me/9175551234">Chat</a>')[0], /Put your country code in front/); assert.match(say('<p>Varanasi</p><a href="https://wa.me/9175551234">Chat</a>')[0], /Put 91 in front/);
+  for (const h of ['tel:9876543210', 'tel:+91 98765 43210', 'https://wa.me/919999999999?text=Hi', 'tel:1234567890']) assert.match(say(`<a href="${h}">Call</a>`, 'hotel.in')[0], /sample number/, h); assert.deepEqual(say('<a href="tel:+919415012345">Call</a>', 'hotel.in'), []);
 });
 test('a page written to jam the reader is still read quickly', () => {
   for (const s of ['<', '<!--', '<a ', '<a href="tel:1">', '<script ', '<script></SCRIPT>', '<meta ', '<meta >', '<title>', '<title></title', ' ', '9', '&', 'the ', 'offer valid until ', 'https://wa.me/', '<svg><p>', '</']) { const page = s.repeat(500_000 / s.length); const t = performance.now(); scan(page); more(page); assert.ok(performance.now() - t < 400, `${s}: ${performance.now() - t} ms`); }

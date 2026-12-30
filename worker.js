@@ -51,7 +51,7 @@ export async function check(raw, { own = '', get = fetch, send = dial } = {}) {
   let findings = judge(page); const opens = findings.find((f) => f.id === 'opens');
   if (page.badCert) findings = findings.filter((f) => f.id !== 'certificate').concat({ level: 'warn', id: 'certificate', say: 'The security certificate is not accepted. Many visitors will see a warning page before your website.' });
   if (page.only) findings.push({ level: 'warn', id: 'www', say: `${host} does not work, only ${page.only} does. People who type the other one see an error.` });
-  if (opens?.level === 'good' && /html/i.test(page.type) && page.body.length > 200) findings.push(...more(page.body, { cut: page.cut }));
+  if (opens?.level === 'good' && /html/i.test(page.type) && page.body.length > 200) findings.push(...more(page.body, { cut: page.cut, host: page.url.hostname }));
   // Last, because it is the least urgent. Good news stands beside the certificate, which is about the same lock.
   if (opens?.level === 'good' && page.url.protocol === 'https:' && !page.badCert) {
     const line = SAY[await quantum(page.url.hostname, send) ?? (await atCloudflare(page.ips, get) ? 'edge' : '')]; if (line) findings.splice(line[0] === 'good' ? findings.findIndex((f) => f.id === 'certificate') + 1 : findings.length, 0, { level: line[0], id: 'quantum', say: line[1] });
