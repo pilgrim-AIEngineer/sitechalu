@@ -2,6 +2,7 @@
 // Nothing about a visitor or a checked address is stored, except the answer for one minute.
 import { BadInput, isPublic, judge, parseHost } from './check.js';
 import { more } from './more.js';
+import { SAY, atCloudflare, dial, quantum } from './quantum.js';
 
 const MAX = 500_000, AGENT = 'Mozilla/5.0 (compatible; Ewoosh-check/1.0; +https://ewoosh.site/)';
 const say = (code, body, extra = {}) => new Response(JSON.stringify(body), { status: code, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra } });
@@ -13,7 +14,7 @@ const fault = (kind) => Object.assign(new Error(kind), { kind });
 export async function lookup(host, get = fetch) {
   const one = async (type, n) => { const r = await get(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${type}`, { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(6000) }), d = await r.json(); if (![0, 3].includes(d.Status)) throw fault('ourside'); return { status: d.Status, ips: (d.Answer ?? []).filter((a) => a.type === n).map((a) => a.data) }; };
   let a, b; try { [a, b] = await Promise.all([one('A', 1), one('AAAA', 28)]); } catch { throw fault('ourside'); }
-  const ips = [...a.ips, ...b.ips]; if (!ips.length) throw fault(a.status === 3 ? 'nodomain' : 'noaddress'); if (!ips.every(isPublic)) throw fault('private');
+  const ips = [...a.ips, ...b.ips]; if (!ips.length) throw fault(a.status === 3 ? 'nodomain' : 'noaddress'); if (!ips.every(isPublic)) throw fault('private'); return ips;
 }
 async function read(res) {
   if (!res.body) return { body: '', cut: false }; const r = res.body.getReader(), parts = []; let size = 0;
@@ -23,19 +24,19 @@ async function read(res) {
 async function visit(start, own, get) {
   let url = new URL(start); const tls = [];
   for (let i = 0; i < 6; i++) {
-    if (mine(url.hostname, own)) throw fault('redirect'); await lookup(url.hostname, get); const t0 = Date.now(), secure = url.protocol === 'https:'; let res;
+    if (mine(url.hostname, own)) throw fault('redirect'); const ips = await lookup(url.hostname, get), t0 = Date.now(), secure = url.protocol === 'https:'; let res;
     try { res = await get(url.href, { redirect: 'manual', headers: { 'user-agent': AGENT, accept: 'text/html,*/*;q=0.5' }, signal: AbortSignal.timeout(20_000) }); } catch (e) { throw fault(/timeout|abort/i.test(e?.name + e?.message) ? 'timeout' : secure && /certificate|tls|ssl/i.test(e?.message) ? 'certificate' : 'connect'); }
     // 525 and 526 are Cloudflare's own words for "the certificate did not hold".
     if (secure && [525, 526].includes(res.status)) { res.body?.cancel().catch(() => {}); throw fault('certificate'); } if (secure) tls.push({ ok: true, error: '', until: null });
     const to = res.headers.get('location'); if (res.status >= 300 && res.status < 400 && to) { let next; try { next = new URL(to, url); parseHost(next.hostname); } catch { throw fault('redirect'); } if (!/^https?:$/.test(next.protocol) || next.port || next.username || next.password) throw fault('redirect'); res.body?.cancel().catch(() => {}); url = next; continue; }
-    const ms = Date.now() - t0, type = res.headers.get('content-type') ?? 'text/html'; return { status: res.status, ms, tls, url, ...(/html|text\/plain/i.test(type) ? await read(res) : { body: '', cut: false }), type };
+    const ms = Date.now() - t0, type = res.headers.get('content-type') ?? 'text/html'; return { status: res.status, ms, tls, url, ips, ...(/html|text\/plain/i.test(type) ? await read(res) : { body: '', cut: false }), type };
   }
   throw fault('loop');
 }
 const SHUT = { private: 'That address points inside a private network, so visitors cannot reach it.', nodomain: 'This address does not exist. The domain may have expired, or there is a spelling mistake.', noaddress: 'The domain exists but is not connected to any website.' };
 const UNSURE = { ourside: 'We could not look up this address just now. This says nothing about your site. Please try again.', loop: 'The website kept sending our checker from page to page. Please open it yourself to see if visitors get through.', redirect: 'The website sends visitors to an address we cannot follow. Please open it yourself.', timeout: 'The website did not answer in time. Try again in a minute; if it repeats, visitors are waiting too.', connect: 'We could not connect to the website. Try again in a minute; if it repeats, your site may be down.' };
 
-export async function check(raw, { own = '', get = fetch } = {}) {
+export async function check(raw, { own = '', get = fetch, send = dial } = {}) {
   const host = parseHost(raw); if (mine(host, own)) throw new BadInput('That is this website. Type the address of yours.');
   const attempt = async (h) => { try { return { ...(await visit(`https://${h}/`, own, get)), startedSecure: true }; } catch (e) { if (!['certificate', 'connect', 'timeout'].includes(e.kind)) throw e; let p; try { p = await visit(`http://${h}/`, own, get); } catch (e2) { throw e2.kind && e2.kind !== 'certificate' ? e2 : e; } return { ...p, startedSecure: false, badCert: e.kind === 'certificate' }; } };
   let page, first; try { page = await attempt(host); } catch (e) { first = e; }
@@ -47,6 +48,10 @@ export async function check(raw, { own = '', get = fetch } = {}) {
   if (page.badCert) findings = findings.filter((f) => f.id !== 'certificate').concat({ level: 'warn', id: 'certificate', say: 'The security certificate is not accepted. Many visitors will see a warning page before your website.' });
   if (page.only) findings.push({ level: 'warn', id: 'www', say: `${host} does not work, only ${page.only} does. People who type the other one see an error.` });
   if (opens?.level === 'good' && /html/i.test(page.type) && page.body.length > 200) findings.push(...more(page.body, { cut: page.cut }));
+  // Last, because it is the least urgent. Good news stands beside the certificate, which is about the same lock.
+  if (opens?.level === 'good' && page.url.protocol === 'https:' && !page.badCert) {
+    const line = SAY[await quantum(page.url.hostname, send) ?? (await atCloudflare(page.ips, get) ? 'edge' : '')]; if (line) findings.splice(line[0] === 'good' ? findings.findIndex((f) => f.id === 'certificate') + 1 : findings.length, 0, { level: line[0], id: 'quantum', say: line[1] });
+  }
   const rank = { bad: 0, warn: 1, unknown: 2, tip: 3, good: 4 }; findings.sort((a, b) => rank[a.level] - rank[b.level]); const has = (l) => findings.some((f) => f.level === l);
   return { host, verdict: has('bad') ? 'shut' : has('unknown') ? 'unsure' : has('warn') ? 'warn' : 'open', findings };
 }
