@@ -47,8 +47,9 @@ test('a shared link is judged by what was sent, and Google only by the finished 
 test('an ordinary page is judged by what was sent, not by what others add to it later', async () => {
   const r = await run(`${shell}<p>${words}</p>`, eyes([page(`<p>${words}</p><p>online casino</p>`)])); assert.equal(line(r, 'hacked').level, 'good'); assert.equal(r.verdict, 'open');
 });
-test('the picture of the page comes along with the answer', async () => {
+test('the picture of the page comes along with the answer, and a website that turns us away is not looked at', async () => {
   const pic = { jpg: '/9j/', side: '', beyond: 0, box: null }, r = await run(`${shell}<p>${words}</p>`, eyes([page('', { pic })])); assert.deepEqual(r.pic, pic); assert.ok(!('pic' in await run(`${shell}<p>${words}</p>`, null)));
+  const e = eyes([page('')]), shut = await run('<!doctype html><title>One moment, please...</title><h1>Please wait while your request is being verified...</h1>' + ' '.repeat(200), e); assert.equal(shut.verdict, 'unsure'); assert.equal(e.asked.length, 0); assert.deepEqual(shut.findings.map((f) => f.id), ['opens', 'certificate']);
 });
 test('what the edge of a phone cuts off is said in words a visitor understands', () => {
   const say = (by, cut) => edge({ by, cut }, { level: 'good' })[0]; assert.equal(say(0, []).level, 'good'); assert.equal(say(8, []).level, 'good'); assert.equal(say(40, []).level, 'tip');

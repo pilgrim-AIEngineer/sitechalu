@@ -104,10 +104,13 @@ const GAMBLING = /\b(slot gacor|gacor|togel|slot88|maxwin|1xbet|mostbet|pin-?up 
 
 // An app that is built in the visitor's browser sends only an empty frame. Then nothing on it was read, so nothing on it may be called fine.
 export const frame = (page) => page.status < 400 && !page.cut && /<script/i.test(page.body) && scan(page.body).text.length < 60;
+// Some websites first show a page that only tests whether the visitor is a person. Whoever sees that page has seen nothing of the website.
+export const WALL = /^(just a moment|one moment,? please|attention required|access denied|robot challenge|human verification|ddos-guard|pardon our interruption)|\b(verify(ing)?|confirm(ing)?|mak(e|ing) sure|check(ing)?|prove)( that| if)? you(('|’)re| are)( not)? (a )?(human|robot|bot)\b|request is being verified|(verifying|checking) your (browser|request|connection)|security of your connection|site connection is secure|enable (javascript|js|cookies) and (cookies|javascript|disable)|security checkpoint|you have been blocked|unusual traffic|incapsula incident|are you a (human|robot)\b/i;
+export const wall = (title, text) => text.length < 1000 && WALL.test(`${title.trim()}\n${text.slice(0, 600)}`);
 // bad: visitors are being lost now. warn: worth fixing. good: fine.
 export function judge(page) {
   const { status, body, ms, tls, startedSecure } = page;
-  const seen = scan(body), { title, text } = seen; const head = text.slice(0, 1500); const f = [];
+  const seen = scan(body), { title, text } = seen; const head = text.slice(0, 1500), shut = wall(title, text); const f = [];
   const add = (level, id, say) => f.push({ level, id, say });
 
   const bad = tls.find((t) => !t.ok);
@@ -124,7 +127,8 @@ export function judge(page) {
 
   const spam = text.match(GAMBLING)?.length ?? 0;
   let broken = null;
-  if (/critical error on this website/i.test(head)) broken = 'Visitors see only "There has been a critical error on this website". This is usually a plugin or theme fault.';
+  if (shut) { /* nothing of the website was seen, so nothing on it is broken or fine */ }
+  else if (/critical error on this website/i.test(head)) broken = 'Visitors see only "There has been a critical error on this website". This is usually a plugin or theme fault.';
   else if (/error establishing a database connection/i.test(head)) broken = 'Visitors see a database error instead of your website.';
   else if (/requires at least/i.test(head) && /PHP version/i.test(head) && status >= 500) broken = 'Your hosting runs a version of PHP that is too old for your website, so it does not open.';
   else if (/bandwidth limit exceeded/i.test(head)) broken = 'Your hosting has used up its monthly limit, so visitors see an error.';
@@ -136,7 +140,7 @@ export function judge(page) {
   else if (status >= 500 && text.length < 400 && !/maintenance|coming soon|under construction/i.test(text)) broken = `Your website answers with a server error (${status}).`;
 
   if (broken) add('bad', 'opens', broken);
-  else if (status === 401 || status === 403 || status === 429) add('unknown', 'opens', 'Your website refused our automatic check. It may be fine for visitors, so please open it yourself.');
+  else if (shut || status === 401 || status === 403 || status === 429) add('unknown', 'opens', 'Your website refused our automatic check. It may be fine for visitors, so please open it yourself.');
   else if (/maintenance|coming soon|under construction/i.test(head) && text.length < 800) add('warn', 'opens', 'Your website shows a "maintenance" or "coming soon" page.');
   else if (status >= 500) add('warn', 'opens', `Your page opens, but the server also sends an error code (${status}). Google may drop such pages.`);
   else if (text.length < 10 && !/<(script|img|svg|iframe|frame)/i.test(body)) add('bad', 'opens', 'Your website opens to an empty page.');
@@ -148,10 +152,10 @@ export function judge(page) {
   GAMBLING.lastIndex = 0;
   if (GAMBLING.test(title) || spam >= 3) add('bad', 'hacked', 'The page contains online gambling words. If you did not put them there, your website has probably been hacked.');
   else if (spam) add('warn', 'hacked', 'We found a gambling word on the page. If you did not put it there, someone may have got into your website.');
-  else if (!broken && status < 400 && !frame(page)) add('good', 'hacked', 'No gambling spam on your home page.');
+  else if (!broken && !shut && status < 400 && !frame(page)) add('good', 'hacked', 'No gambling spam on your home page.');
   GAMBLING.lastIndex = 0;
 
-  if (!broken && status < 400) {
+  if (!broken && !shut && status < 400) {
     if (seen.meta('viewport') !== null) add('good', 'phone', 'The page is set up for phones.');
     else if (!page.cut && text.length > 60) add('warn', 'phone', 'The page is not set up for phones. Text may be tiny on a mobile.');
     if (ms > 4000) add('warn', 'speed', `Your server took ${(ms / 1000).toFixed(1)} seconds to answer. Many visitors will not wait.`);

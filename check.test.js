@@ -31,3 +31,8 @@ test('healthy and doubtful sites are not called broken', () => {
   assert.equal(level({ body: '<script>app()</script><div id=root></div>' }, 'opens'), 'good');
   assert.equal(level({ tls: [{ ok: false, error: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE' }] }, 'certificate'), 'warn');
 });
+test('a page that only tests whether we are a person is no answer about the website', () => {
+  const p = (body, status = 200) => ({ status, body, ms: 300, tls: [{ ok: true, error: '', until: null }], startedSecure: true }), of = (r) => r.map((f) => `${f.level} ${f.id}`);
+  for (const [body, status] of [['<title>One moment, please...</title><h1>Please wait while your request is being verified...</h1>'], ['<title>Just a moment...</title><script src="x.js"></script>', 503], ['<title>shop.com</title><p>Checking your browser before accessing shop.com</p>', 503], ['<title>Robot Challenge Screen</title><p>Checking the site connection security</p>'], ['<h1>Making sure you\'re not a bot!</h1>'], ['<title>Vercel Security Checkpoint</title><p>We\'re verifying your browser</p>']]) assert.deepEqual(of(judge(p(body, status))), ['unknown opens', 'good certificate'], body);
+  const real = 'We mend bicycles by the river, every day from nine to six. '; assert.ok(of(judge(p(`<title>Shop</title><p>Checking that you are human is one of our services.</p><p>${real.repeat(20)}</p>`))).includes('good opens')); assert.ok(of(judge(p(`<title>A game of words</title><p>Press and hold a letter to move it. ${real}</p>`))).includes('good opens'));
+});

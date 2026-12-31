@@ -2,7 +2,7 @@
 
 A free website check and the page for a website repair service.
 
-- `check.js` judges one page: does it open, is the certificate valid, is there gambling spam, is it set up for phones, how fast does it answer.
+- `check.js` judges one page: does it open, is the certificate valid, is there gambling spam, is it set up for phones, how fast does it answer. A page that only tests whether the visitor is a person (`WALL`) is never taken for the website.
 - `more.js` adds what can be told from the page's code: hidden from Google, dead call and WhatsApp buttons, leftover sample text, offers that have ended, spelling.
 - `quantum.js` asks the server whether it has the quantum-safe key exchange that browsers already use. It sends one greeting, never a second visit to the page, and an unclear answer is left out of the result. Never a fault, only "Fine" or "Idea". Compared with a full OpenSSL handshake on 240 websites, and with the answers from Cloudflare's side on 16.
 - `scan.js` reads a page once from start to end, so a page written to jam the checker cannot.

@@ -3,10 +3,12 @@
 // can see whether the edge of a phone cuts words off.
 // It only looks: nothing is typed or pressed, and no request that could change something is let through.
 
+import { WALL } from './check.js';
+
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Runs beside the browser at Cloudflare, not in this worker, so it may use nothing from outside itself.
-export async function seen(browser, url, whole = true) {
+export async function seen(browser, url, whole = true, wall = null) {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), bare = (u) => new URL(u).hostname.replace(/^www\./, '');
   let c; try {
     c = await browser.newContext({ viewport: { width: 393, height: 780 }, isMobile: true, hasTouch: true, locale: 'en-US', serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Mobile Safari/537.36 Ewoosh-check/1.0 (+https://ewoosh.site/)' });
@@ -20,7 +22,7 @@ export async function seen(browser, url, whole = true) {
     // The words arrive in steps. The page is ready when no new ones have come for a second, at the latest after seven.
     for (let n = -1, same = 0, end = Date.now() + 7000; same < 3 && Date.now() < end; await wait(350)) { const now = await page.evaluate(() => document.body?.innerText.trim().length ?? 0).catch(() => 0); same = now && now === n ? same + 1 : 0; n = now; }
     if (bare(page.url()) !== bare(url)) return { no: 'went elsewhere' };
-    if (/^(just a moment|attention required|access denied)|verify(ing)? (that )?you are (a )?human|security checkpoint/i.test(`${await page.title()}\n${await page.evaluate(() => document.body?.innerText.slice(0, 300) ?? '')}`)) return { no: 'turned away' };
+    const first = await page.evaluate(() => ({ title: document.title, text: document.body?.innerText.trim() ?? '' })); if (wall && first.text.length < 1000 && wall.test(`${first.title}\n${first.text.slice(0, 600)}`)) return { no: 'turned away' };
     await page.evaluate(async () => { for (let y = 0; y < Math.min(document.body.scrollHeight, 8000); y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 80)); } scrollTo(0, 0); await new Promise((r) => setTimeout(r, 400)); });
     // The system letters of this browser are up to a quarter wider than those of a phone, so words would seem to stick out. An Android phone shows Roboto there, and so do we.
     await page.evaluate(async () => { for (const e of document.querySelectorAll('body,body *')) { const f = getComputedStyle(e).fontFamily; if (/\bsystem-ui\b/.test(f)) e.style.setProperty('font-family', f.replace(/\bsystem-ui\b/g, 'Roboto'), 'important'); } await document.fonts.ready; });
@@ -86,7 +88,7 @@ export async function seen(browser, url, whole = true) {
 // Gives null when there was no browser for us or the website turned it away. The check then says what it could not see.
 export async function look(url, eyes, must = false) {
   if (!eyes?.script) return null; const no = (why) => { console.warn('not seen:', why); return null; };
-  const code = `async ({ browser }) => (${seen})(browser, ${JSON.stringify(url)}, ${must})`, end = Date.now() + (must ? 20_000 : 5000);
+  const code = `async ({ browser }) => (${seen})(browser, ${JSON.stringify(url)}, ${must}, ${WALL})`, end = Date.now() + (must ? 20_000 : 5000);
   try {
     for (;;) {
       const now = await eyes.limits(), open = now.activeSessions.map((s) => s.sessionId ?? s.id ?? s), mine = open[Math.floor(Math.random() * open.length)];
