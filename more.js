@@ -17,6 +17,15 @@ export function english(html, text) {
 // Our rules for phone numbers are the Indian ones. They must not judge a number in Boston or Berlin.
 export const INDIA = /₹|\bINR\b|\bindian?\b|\+91\b|\bRs\.? ?\d|\b(uttar pradesh|madhya pradesh|andhra pradesh|himachal|uttarakhand|jharkhand|chhattisgarh|maharashtra|karnataka|tamil nadu|kerala|gujarat|rajasthan|punjab|haryana|bihar|west bengal|telangana|odisha|assam|goa|delhi|mumbai|bengaluru|bangalore|kolkata|chennai|hyderabad|pune|ahmedabad|varanasi|kashi|jaipur|lucknow|noida|gurugram|gurgaon|indore|bhopal|patna|surat)\b/i;
 const MONTHS = 'jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';
+// The year beside the © sign, as a visitor reads it. "Since 1998", a law or a standard is not that year, and "2019 to present" never gets old.
+const SIGN = /(?:©|\bcopyright\b|\(c\)(?=\s*(?:copyright\s*)?\d{4}))(?:(?!\b(?:est|since|established|founded|incorporated|started|act|iso)\b)[^\n]){0,40}?\b((?:19|20)\d\d)\b(?:\s*(?:[-–—]|to|until)\s*((?:19|20)\d\d\b|\d\d\b|present|now|today|current))?|\b((?:19|20)\d\d)\s*(?:©|\bcopyright\b)/gi;
+export function signYear(text) {
+  let best = 0; for (const [, from, to, before] of text.matchAll(SIGN)) { if (/^\D/.test(to ?? '')) return null; best = Math.max(best, +(to ? to.length === 2 ? from.slice(0, 2) + to : to : from ?? before)); }
+  return best || null;
+}
+// Two years behind looks forgotten. Last year's number gets a word too, but only while the new year is young.
+export function late(text, today = new Date()) { const y = signYear(text), now = today.getFullYear(); return y && (y < now - 1 || y === now - 1 && today.getMonth() < 2) ? y : null; }
+export function oldYear(text, today = new Date()) { const y = late(text, today); return y && { level: 'tip', id: 'year', say: y < today.getFullYear() - 1 ? `The bottom of your page still says ${y}. People may wonder whether you are still in business.` : `The bottom of your page still says ${y}. A new year has begun: change it, or let it change by itself.` }; }
 // A promise with a date that has passed. Only wording that clearly sets an end counts: a news item from last year is not a fault.
 export function ended(text, today = new Date()) {
   const out = [], day = 864e5, re = new RegExp(`(?:valid (?:till|until|upto|up to|through)|(?:offer|sale|registrations?|admissions?|applications?|bookings?|discount)[^.\\n]{0,40}?(?:till|until|ends?(?: on)?|closes?(?: on)?|last date(?: is|:)?)|last date[^.\\n]{0,25}?|apply (?:by|before))\\s*:?\\s*(?:(\\d{1,2})(?:st|nd|rd|th)?[ ,-]+(${MONTHS})[a-z]*[ ,.-]+(20\\d\\d)|(${MONTHS})[a-z]*\\.? (\\d{1,2})(?:st|nd|rd|th)?,? (20\\d\\d)|(\\d{1,2})[/.-](\\d{1,2})[/.-](20\\d\\d))`, 'gi');

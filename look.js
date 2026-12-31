@@ -74,8 +74,8 @@ export async function seen(browser, url, whole = true, wall = null) {
       return !all.textContent.replace(/\s+/g, ' ').split(/\u0001|(?<=[.!?]) /).map((l) => l.trim()).some((l) => l.length > 5 && says.test(l) && (/privacy|never (\w+ )?(sell|share|give|pass)|(sell|share|store|keep|save|pass)|(shared|sold|stored|saved)/i.test(l) || !other.test(l)));
     });
     // The finished page without its programs, drawings and styles, and only if it is needed: words, links and details are read from it.
-    const { words, html } = await page.evaluate((whole) => { const words = document.body?.innerText.trim().length ?? 0; if (!whole) return { words, html: '' }; const d = document.documentElement.cloneNode(true); d.querySelectorAll('script:not([type="application/ld+json"]),style,svg,noscript,template,iframe').forEach((e) => e.remove()); return { words, html: d.outerHTML.slice(0, 400_000) }; }, whole);
-    return { by, cut, pic, silent, words, html };
+    const { words, foot, html } = await page.evaluate((whole) => { const all = document.body?.innerText ?? '', words = all.trim().length, foot = (all.match(/[^\n]{0,20}(?:©|\(c\)|copyright)[^\n]{0,80}/gi) ?? []).slice(-8).join('\n'); if (!whole) return { words, foot, html: '' }; const d = document.documentElement.cloneNode(true); d.querySelectorAll('script:not([type="application/ld+json"]),style,svg,noscript,template,iframe').forEach((e) => e.remove()); return { words, foot, html: d.outerHTML.slice(0, 400_000) }; }, whole);
+    return { by, cut, pic, silent, words, foot, html };
   } catch (e) { return { no: String(e?.message).split('\n')[0].slice(0, 80) }; } finally {
     // Others may still be looking at their pages in this browser. Only the last one closes it.
     try { await c?.close(); const all = await (await browser.newBrowserCDPSession()).send('Target.getTargets'); if (all.targetInfos.filter((t) => t.type === 'page').length < 2) await browser.close(); } catch { await browser.close().catch(() => {}); }

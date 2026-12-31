@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import worker, { check } from './worker.js';
-import { more } from './more.js';
+import { late, more, oldYear, signYear } from './more.js';
 import { scan } from './scan.js';
 
 const good = '<title>Hotel Ganga</title><meta name="description" content="Rooms by the river"><meta property="og:image" content="a.jpg"><meta name="viewport" content="width=device-width"><script type="application/ld+json">{}</script><p>Rooms, food and boat rides in Varanasi, a short walk from the main ghat. Book your stay with us any day.</p>';
@@ -37,6 +37,13 @@ test('faults in the page are named, look-alikes are not', () => {
   assert.deepEqual(say('<a href="tel:+9198765">Call</a>'), ['call']); assert.deepEqual(say('<a href="https://wa.me/9876543210">Chat</a>'), ['whatsapp']); assert.deepEqual(say('<p>Lorem ipsum dolor</p>'), ['filler']); assert.deepEqual(say('<p>Offer valid till 15 October 2026</p>'), ['ended']); assert.deepEqual(say('<p>Luxury accomodation</p>'), ['spelling']);
   assert.deepEqual(say('<a href="tel:+919415012345">Call</a><a href="tel:108">108</a><a href="tel:+442071838750">UK</a><a href="https://wa.me/919415012345">Chat</a><p>Offer valid till 15 January 2027. 24 hours.</p><!-- lorem ipsum --><script>"accomodation"</script>'), []);
   assert.deepEqual(more('<title>Vite + React</title><meta name="robots" content="noindex">').map((f) => f.id).slice(0, 2), ['noindex', 'title']); assert.deepEqual(more('<p>Hello</p>', { cut: true }), []);
+});
+test('the year beside the copyright sign, and nothing that only looks like it', () => {
+  const year = { '© 2023 Hotel Ganga': 2023, '©️ 2019-2024 Hotel': 2024, '© 2019-24 Hotel': 2024, 'Copyright © Hotel Ganga 2022. All rights reserved': 2022, '2021 © Hotel': 2021, '(c) 2020 Hotel': 2020, 'Photo © 2018 A. Rao\n© 2026 Hotel': 2026, '© 2020 to 2025 Hotel': 2025,
+    '© 2019–present Hotel': null, '© Hotel Ganga, since 1998': null, '© Hotel Ganga, est. 1998': null, '© Hotel, an ISO 9001:2015 company': null, 'the Copyright Act 1957': null, '(c) the rules of 2013': null, '© Hotel Ganga': null, 'Open since 2011': null, '© Hotel\nRoom 2012': null };
+  for (const [t, y] of Object.entries(year)) assert.equal(signYear(t), y, t);
+  const on = (y, m, d) => new Date(y, m, d), say = (t, day) => oldYear(t, day)?.say ?? ''; assert.equal(late('© 2026 Hotel', on(2026, 11, 31)), null); assert.equal(late('© 2025 Hotel', on(2026, 11, 31)), null); assert.equal(late('© 2024 Hotel', on(2026, 11, 31)), 2024);
+  assert.match(say('© 2026 Hotel', on(2027, 0, 1)), /still says 2026\. A new year has begun/); assert.equal(say('© 2026 Hotel', on(2027, 2, 1)), ''); assert.match(say('© 2025 Hotel', on(2027, 5, 1)), /still says 2025\. People may wonder/); assert.equal(say('© 2027 Hotel', on(2027, 0, 1)), '');
 });
 test('good pages from other countries and good English are left alone', () => {
   const ids = (html, host = '') => more(html, { host }).filter((f) => f.level !== 'tip').map((f) => f.id), page = (body, lang = 'en') => `<html lang="${lang}"><title>Shop</title><body>${body}</body></html>`, many = 'Nous vous proposons des tarifs simples et des conseils utiles pour toutes les femmes qui veulent avancer dans leur vie avec plus de confiance et de plaisir chaque jour de la semaine sans pression ni jugement. ';

@@ -2,7 +2,7 @@
 // Nothing about a visitor or a checked address is stored, except the answer for one minute.
 import { BadInput, frame, isPublic, judge, parseHost } from './check.js';
 import { look } from './look.js';
-import { more, shared } from './more.js';
+import { more, oldYear, shared } from './more.js';
 import { SAY, atCloudflare, dial, quantum } from './quantum.js';
 
 const MAX = 500_000, AGENT = 'Mozilla/5.0 (compatible; Ewoosh-check/1.0; +https://ewoosh.site/)';
@@ -58,6 +58,8 @@ export async function check(raw, { own = '', get = fetch, send = dial, eyes = nu
   const read = whole && html ? more(whole, { cut: page.cut || whole.length >= 400_000, host: page.url.hostname }) : []; if (html) findings.push(...read, ...shared(sent, { cut: page.cut, named: read.some((f) => f.id === 'title') }));
   if (html && eyes && !findings.some((f) => f.id === 'frame')) findings = findings.filter((f) => f.id !== 'phone' || f.level !== 'good').concat(edge(phone, findings.find((f) => f.id === 'phone')));
   if (phone?.silent) findings.push({ level: 'tip', id: 'privacy', say: 'Your page asks for an email address or phone number, but we saw no word about what happens to it. Say it in one sentence beside the form.' });
+  // The year is read only from the finished page: many pages fill it in by themselves.
+  const old = phone?.foot && oldYear(phone.foot); if (old) findings.push(old);
   // Last, because it is the least urgent. Good news stands beside the certificate, which is about the same lock.
   if (opens?.level === 'good' && page.url.protocol === 'https:' && !page.badCert) {
     const line = SAY[await quantum(page.url.hostname, send) ?? (await atCloudflare(page.ips, get) ? 'edge' : '')]; if (line) findings.splice(line[0] === 'good' ? findings.findIndex((f) => f.id === 'certificate') + 1 : findings.length, 0, { level: line[0], id: 'quantum', say: line[1] });

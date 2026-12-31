@@ -32,6 +32,10 @@ test('the building tool\'s picture and a form without a word about it are named'
   assert.equal(line(r, 'preview').level, 'warn'); assert.match(line(r, 'preview').say, /building tool's picture/); assert.equal(line(r, 'privacy').level, 'tip'); assert.equal(r.findings.filter((f) => f.id === 'preview').length, 1);
   const own = await run(body.replace('https://lovable.dev/opengraph-image-p98pqg.png', 'https://shop.com/opengraph-image.png'), eyes([page('', { silent: false })])); assert.equal(line(own, 'preview'), undefined); assert.equal(line(own, 'privacy'), undefined); assert.equal(own.verdict, 'open');
 });
+test('an old year at the bottom is an idea, read only from the finished page', async () => {
+  const body = `${shell}<p>${words}</p><p>© 2019 Workshop</p>`, now = new Date().getFullYear(), seen = await run(body, eyes([page('', { foot: '© 2019 Workshop' })])), good = await run(body, eyes([page('', { foot: `© ${now} Workshop` })])), blind = await run(body, null);
+  assert.equal(line(seen, 'year').level, 'tip'); assert.match(line(seen, 'year').say, /still says 2019/); assert.equal(line(good, 'year'), undefined); assert.equal(line(blind, 'year'), undefined);
+});
 test('a shared link is judged by what was sent, and Google only by the finished page', async () => {
   const sent = shell.replace('<title>Workshop</title>', '<title>Lovable App</title>'), done = page(`<html><head><title>Bicycle workshop</title><meta name="description" content="We mend bicycles"></head><body><p>${words}</p></body></html>`);
   const says = (r, id) => r.findings.filter((f) => f.id === id).map((f) => f.say);
