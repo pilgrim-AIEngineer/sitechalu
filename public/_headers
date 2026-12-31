@@ -16,6 +16,9 @@
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 /whatsapp-link
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+/example.json
+  Cache-Control: public, max-age=600
+  X-Robots-Tag: noindex
 /art/*
   Cache-Control: public, max-age=2592000
 /anek-latin.woff2

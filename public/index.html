@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Free website checker for small businesses | Ewoosh</title>
-<meta name="description" content="Type your website address and see in plain English what is broken: opening, call and WhatsApp buttons, Google. Free, no sign-up. Repairs by one engineer.">
+<meta name="description" content="Type your website address and see your page on a phone and what is broken, in plain English. Free, no sign-up. Repairs by one engineer.">
 <meta name="theme-color" content="#08212b">
 <link rel="canonical" href="https://ewoosh.site/">
 <meta property="og:type" content="website">
@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="Ewoosh: free website checker, in plain English">
-<meta property="og:description" content="Type your address and see what is broken. If you want it fixed, you pay after you see it working.">
+<meta property="og:description" content="Type your address and see your page on a phone, with what is broken. If you want it fixed, you pay after you see it working.">
 <meta name="msvalidate.01" content="18DFE54DBAF3B7B34BCBB51CEFE7A7A1">
 <meta name="google-site-verification" content="NOaFdcf4QwsyZVXqbfZr0Loxu3s125GG20flzj6L3EY">
 <script>if(!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("live")</script>
@@ -65,13 +65,13 @@ label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%
 input{flex:1;height:54px;padding:3px 16px 0;border:0;background:none;color:#fff;font:500 19px "Anek Latin",sans-serif;border-radius:12px;outline:0}
 input::placeholder{color:#c3d3d8;opacity:1}
 .act #msg{font-size:16px;margin-top:14px;min-height:1.5em;color:#c3d3d8}
-#msg button{border:0;background:none;color:#fff;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px 4px;margin:-10px 0}
+#msg span{white-space:nowrap}#msg button{border:0;background:none;color:#fff;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px 4px;margin:-10px 0}
 /* the answer opens over the page, so it is never cut off by the scene behind it */
 #result{width:min(580px,calc(100% - 28px));max-height:calc(100dvh - 28px);margin:auto;padding:0;border:0;border-radius:22px;background:#fff;color:var(--ink);overflow:auto;overscroll-behavior:contain;box-shadow:0 30px 90px #0009}
 #result[open]{display:flex;flex-direction:column}#result::backdrop{background:#04131acc}
 .live #result{transition:opacity 220ms var(--out),transform 220ms var(--out)}@starting-style{.live #result[open]{opacity:0;transform:translateY(14px) scale(.98)}}
 .rtop{display:flex;gap:16px;align-items:start;justify-content:space-between;padding:24px 16px 0 26px}#host{font-size:26px;line-height:1.2;overflow-wrap:anywhere;padding-top:6px;outline:0;min-width:0}
-.rend .btn.calm{background:#edf2f3;color:var(--ink)}@media(hover:hover) and (pointer:fine){.rend .btn.calm:hover{background:#dde7ea}}.rend .btn+.btn{margin-top:10px}
+.rend .btn.calm{background:#edf2f3;color:var(--ink)}#share[hidden]{display:none}@media(hover:hover) and (pointer:fine){.rend .btn.calm:hover{background:#dde7ea}}.rend .btn+.btn{margin-top:10px}
 #shut{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#edf2f3;color:var(--ink);display:grid;place-items:center;cursor:pointer}#shut svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #sum{padding:4px 26px 16px;color:var(--soft);font-size:17px}
 #list{flex:1 1 auto;min-height:130px;overflow:auto;overscroll-behavior:contain;padding:0 26px;border-block:1px solid var(--line)}#list li{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:13px 0 11px;font-size:17px;line-height:1.4}#list li+li{border-top:1px solid var(--line)}
@@ -382,8 +382,9 @@ if(!still){const ro=new IntersectionObserver(es=>{for(const e of es)if(e.isInter
 
 /* The automatic checker needs the server. On a plain page host the form opens WhatsApp instead. */
 const msg=$('msg'),go=$('go'),word={bad:'Problem',warn:'Fix soon',unknown:'Not sure',tip:'Idea',good:'Fine'},guide={hacked:['/hacked-website','How to check and clean it'],certificate:['/not-secure','How to fix it'],noindex:['/not-on-google','How to fix it']},auto=!location.hostname.endsWith('.github.io')&&location.protocol!=='file:';
-if(auto)msg.textContent='Takes up to 30 seconds. No sign-up.';
-const idle=msg.textContent;
+/* Before anybody types: what the check gives, and a finished one to look at, for a hotel that does not exist. */
+const demo=document.createElement('button'),one=document.createElement('span'),said=msg.textContent,rest=()=>auto?msg.replaceChildren('Shows your page on a phone and what is broken. ',one):msg.textContent=said;demo.type='button';demo.textContent='See an example';one.append('No sign-up. ',demo);rest();
+demo.onclick=async()=>{demo.disabled=true;demo.textContent='Opening…';try{const r=await fetch('/example.json');if(!r.ok)throw r;show(await r.json())}catch{msg.textContent='Could not open the example. Please try again.'}demo.disabled=false;demo.textContent='See an example'};
 /* Their own page as a phone shows it. On a big screen it stands beside the answer, on a small one inside the list, below the line about phones.
    It has to leave the list before the next answer empties it, or that answer finds no place for its picture. */
 const fig=$('view'),roomy=matchMedia('(min-width:900px)'),settle=()=>{if(!fig.hidden)(roomy.matches?$('result'):$('list').querySelector('.seen')).append(fig)};roomy.addEventListener('change',settle);
@@ -392,8 +393,8 @@ const picture=d=>{const p=d.pic;ready=null;$('save').hidden=true;fig.hidden=!p;$
   const [x,y,w,h]=p.box||[0,0,0,0],li=document.createElement('li'),at=$('list').children[d.findings.findIndex(f=>f.id==='edge'||f.id==='phone')];li.className='seen';at?at.after(li):$('list').prepend(li);
   for(const [k,v] of Object.entries({b:p.beyond,x,y,w:Math.min(w,393+p.beyond-x),h}))fig.style.setProperty('--'+k,v/393);
   $('shot').src=jpeg(p.jpg);$('shot').alt=`${d.host} on a phone`+(p.box?'. A red frame marks what the edge of the screen cuts off.':'');$('strip').hidden=!p.side;if(p.side)$('strip').src=jpeg(p.side);$('spot').hidden=!p.box;
-  $('cap').textContent='Your page on a phone, just now.'+(p.side?' The pale part is off the screen.':'');settle();
-  sheet(d).then(b=>{if($('host').textContent!==d.host)return;const name=d.host+'-on-a-phone.jpg',s=$('save');ready=new File([b],name,{type:'image/jpeg'});if(s.href)URL.revokeObjectURL(s.href);s.href=URL.createObjectURL(b);s.download=name;s.hidden=thumb&&!!navigator.canShare?.({files:[ready]})}).catch(()=>{})};
+  $('cap').textContent=(d.example?'The page on a phone.':'Your page on a phone, just now.')+(p.side?' The pale part is off the screen.':'');settle();
+  if(!d.example)sheet(d).then(b=>{if($('host').textContent!==d.host)return;const name=d.host+'-on-a-phone.jpg',s=$('save');ready=new File([b],name,{type:'image/jpeg'});if(s.href)URL.revokeObjectURL(s.href);s.href=URL.createObjectURL(b);s.download=name;s.hidden=thumb&&!!navigator.canShare?.({files:[ready]})}).catch(()=>{})};
 /* The answer as one picture, for whoever looks after the website. It is drawn in advance, because a phone shares only right after a tap. */
 const thumb=matchMedia('(pointer:coarse)').matches,image=s=>new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=s});
 const sheet=async d=>{const p=d.pic,c=document.createElement('canvas'),x=c.getContext('2d'),W=c.width=1080,H=c.height=1350,F='"Anek Latin",sans-serif',[a,b]=await Promise.all([image(jpeg(p.jpg)),p.side&&image(jpeg(p.side)),document.fonts.load('600 60px "Anek Latin"')]);
@@ -407,15 +408,17 @@ const sheet=async d=>{const p=d.pic,c=document.createElement('canvas'),x=c.getCo
   x.save();x.translate(68,H-92);x.scale(1.1,1.1);x.translate(-8,-16);x.fillStyle='#ff9d5c';x.fill(new Path2D('M16 36a16 16 0 0 1 32 0z'));x.lineWidth=3.6;x.lineCap='round';x.strokeStyle='#08212b';x.stroke(new Path2D('M10 42h44M19 49h26M27 56h10'));x.restore();
   x.font=`600 34px ${F}`;x.fillStyle='#08212b';x.fillText('Checked free at ewoosh.site',140,H-54);x.font=`400 30px ${F}`;x.fillStyle='#48606a';x.textAlign='right';x.fillText(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),W-80,H-54);
   return new Promise((y,n)=>c.toBlob(b=>b?y(b):n(),'image/jpeg',.9))};
+const show=d=>{
+  $('result').append(fig);$('host').textContent=d.host;$('share').textContent='Share this result';$('share').hidden=!!d.example;$('list').replaceChildren(...d.findings.map(f=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=word[f.level];b.className=f.level;const t=document.createElement('span');t.textContent=f.say;if(guide[f.id]&&(f.level==='bad'||f.level==='warn')){const g=document.createElement('a');[g.href,g.textContent]=guide[f.id];g.target='_blank';t.append(' ',g)}li.append(b,t);return li}));picture(d);
+  const ok=d.verdict==='open',ask=$('ask');ask.textContent=d.example?'Check my website':ok?'See the full test, ₹999':'Ask me on WhatsApp';if(d.example||ok){ask.href=d.example?'#site':'#test';ask.removeAttribute('target')}else{ask.target='_blank';ask.href='https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, Ewoosh checked ${d.host} and said: ${d.findings[0].say} Please have a look.`)}
+  const n=l=>d.findings.filter(f=>f.level===l).length,k=n('bad')+n('warn');$('sum').textContent=d.example?`An example. This hotel does not exist, and its ${k} faults were put there on purpose.`:ok?(n('tip')?'No fault found on your home page. A few ideas are below.':'No fault found on your home page.'):k?(k===1?'One thing to fix on your home page.':`${k} things to fix on your home page.`):'We could not be sure this time.';
+  $('result').showModal();$('list').scrollTop=0};
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();const site=$('site').value.trim();if(!site){$('site').value='';$('site').reportValidity();return}
   if(!auto){window.open('https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, please check my website: ${site}`),'_blank','noopener');return}
   go.disabled=true;msg.textContent='Checking. We also open your page like a phone does, so this can take 30 seconds.';
-  try{const r=await fetch('/api/check?site='+encodeURIComponent(site)),d=await r.json();if(!r.ok)throw new Error(d.error||'The check failed. Please try again.');
-    $('result').append(fig);$('host').textContent=d.host;$('share').textContent='Share this result';$('list').replaceChildren(...d.findings.map(f=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=word[f.level];b.className=f.level;const t=document.createElement('span');t.textContent=f.say;if(guide[f.id]&&(f.level==='bad'||f.level==='warn')){const g=document.createElement('a');[g.href,g.textContent]=guide[f.id];g.target='_blank';t.append(' ',g)}li.append(b,t);return li}));picture(d);
-    const ok=d.verdict==='open',ask=$('ask');ask.textContent=ok?'See the full test, ₹999':'Ask me on WhatsApp';if(ok){ask.href='#test';ask.removeAttribute('target')}else{ask.target='_blank';ask.href='https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, Ewoosh checked ${d.host} and said: ${d.findings[0].say} Please have a look.`)}
-    const n=l=>d.findings.filter(f=>f.level===l).length,k=n('bad')+n('warn');$('sum').textContent=ok?(n('tip')?'No fault found on your home page. A few ideas are below.':'No fault found on your home page.'):k?(k===1?'One thing to fix on your home page.':`${k} things to fix on your home page.`):'We could not be sure this time.';
-    const again=document.createElement('button');again.type='button';again.textContent='Show the result';again.onclick=()=>$('result').showModal();msg.replaceChildren(`Checked ${d.host}. `,again);$('result').showModal();$('list').scrollTop=0;
+  try{const r=await fetch('/api/check?site='+encodeURIComponent(site)),d=await r.json();if(!r.ok)throw new Error(d.error||'The check failed. Please try again.');show(d);
+    const again=document.createElement('button');again.type='button';again.textContent='Show the result';again.onclick=()=>$('result').showModal();msg.replaceChildren(`Checked ${d.host}. `,again);
   }catch(x){msg.textContent=x instanceof TypeError||x instanceof SyntaxError?'Could not reach the checker. Check your internet and try again.':x.message}
   go.disabled=false;
 });
@@ -423,8 +426,8 @@ $('f').addEventListener('submit',async e=>{
 $('share').onclick=async()=>{const url='https://ewoosh.site/?site='+encodeURIComponent($('host').textContent),b=$('share');
   try{if(navigator.share&&thumb)await navigator.share(ready&&navigator.canShare?.({files:[ready]})?{files:[ready],text:`${$('host').textContent} on a phone. The whole check: ${url}`}:{title:'Website check: '+$('host').textContent,url});else{await navigator.clipboard.writeText(url);b.textContent='Link copied'}}
   catch(x){if(x.name!=='AbortError')b.textContent='Could not share. Copy the address: '+url}};
-$('shut').onclick=()=>$('result').close();$('result').addEventListener('click',e=>{if(e.target===$('result'))$('result').close()});$('ask').addEventListener('click',()=>{if($('ask').hash==='#test')$('result').close()});
-$('site').addEventListener('input',()=>{if(!go.disabled&&msg.textContent!==idle)msg.textContent=idle});
+$('shut').onclick=()=>$('result').close();$('result').addEventListener('click',e=>{if(e.target===$('result'))$('result').close()});$('ask').addEventListener('click',e=>{const to=$('ask').hash;if(to)$('result').close();if(to==='#site'){e.preventDefault();$('site').focus()}});
+$('site').addEventListener('input',()=>{if(!go.disabled&&!demo.isConnected)rest()});
 const sent=new URLSearchParams(location.search).get('site');if(auto&&sent){$('site').value=sent.slice(0,300);$('f').requestSubmit()}
 }
 </script>

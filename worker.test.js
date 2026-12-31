@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import worker, { check } from './worker.js';
 import { more } from './more.js';
@@ -69,3 +70,8 @@ test('a server that only turns our checker away is not called broken', async () 
   const seen = await check('a.com', { get: net({ 'a.com': PUB, '34.216.184.93.origin.asn.cymru.com': ['13335 | 93.184.216.0/24 | US'] }, away(522)) }); assert.equal(seen.verdict, 'shut'); assert.match(seen.findings[0].say, /Cloudflare cannot reach/);
 });
 test('a website that only lacks https is told so, not called broken', async () => { const r = await check('a.com', { get: net({ 'a.com': PUB }, { 'https://a.com/': { status: 521 }, 'http://a.com/': { body: good } }) }); assert.equal(r.verdict, 'warn'); assert.deepEqual(ids(r, 'warn'), ['certificate']); assert.deepEqual(ids(r, 'bad'), []); });
+test('the example on the front page is a whole answer, says that it is one, and stays small', () => {
+  const text = readFileSync(new URL('public/example.json', import.meta.url), 'utf8'), d = JSON.parse(text);
+  assert.equal(d.example, true); assert.equal(d.verdict, 'warn'); assert.deepEqual(d.findings.filter((f) => ['bad', 'warn'].includes(f.level)).map((f) => f.id), ['sample', 'edge']);
+  assert.ok(d.findings.every((f) => f.say && ['bad', 'warn', 'unknown', 'tip', 'good'].includes(f.level))); assert.ok(d.pic.jpg && d.pic.box.length === 4 && text.length < 90_000);
+});

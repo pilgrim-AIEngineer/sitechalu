@@ -7,6 +7,7 @@ const pub = new URL('./public/', import.meta.url);
 const files = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/robots.txt': ['robots.txt', 'text/plain; charset=utf-8'],
+  '/example.json': ['example.json', 'application/json; charset=utf-8'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
   '/sitemap.xml': ['sitemap.xml', 'application/xml; charset=utf-8'],
   '/share.jpg': ['share.jpg', 'image/jpeg'],
