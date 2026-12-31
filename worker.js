@@ -69,7 +69,7 @@ export async function check(raw, { own = '', get = fetch, send = dial, eyes = nu
 }
 
 // Our browser time starts fresh at midnight, UTC.
-const tomorrow = (now = Date.now()) => { const h = Math.ceil((864e5 - now % 864e5) / 36e5); return h < 2 ? 'an hour' : `${h} hours`; };
+const tomorrow = (now = Date.now()) => { const h = Math.round((864e5 - now % 864e5) / 36e5); return h < 2 ? 'an hour' : `${h} hours`; };
 // Dragged sideways by a few pixels is nothing a visitor notices.
 export function edge(phone, set, day) {
   if (!phone && day) return [{ level: 'unknown', id: 'phone', say: `Our free phone browser is used up for today. It is back in about ${tomorrow()}. Until then, please look at your page on your own phone.` }];
