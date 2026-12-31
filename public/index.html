@@ -384,7 +384,8 @@ if(!still){const ro=new IntersectionObserver(es=>{for(const e of es)if(e.isInter
 const msg=$('msg'),go=$('go'),word={bad:'Problem',warn:'Fix soon',unknown:'Not sure',tip:'Idea',good:'Fine'},guide={hacked:['/hacked-website','How to check and clean it'],certificate:['/not-secure','How to fix it'],noindex:['/not-on-google','How to fix it']},auto=!location.hostname.endsWith('.github.io')&&location.protocol!=='file:';
 if(auto)msg.textContent='Takes up to 30 seconds. No sign-up.';
 const idle=msg.textContent;
-/* Their own page as a phone shows it. On a big screen it stands beside the answer, on a small one below the line about phones. */
+/* Their own page as a phone shows it. On a big screen it stands beside the answer, on a small one inside the list, below the line about phones.
+   It has to leave the list before the next answer empties it, or that answer finds no place for its picture. */
 const fig=$('view'),roomy=matchMedia('(min-width:900px)'),settle=()=>{if(!fig.hidden)(roomy.matches?$('result'):$('list').querySelector('.seen')).append(fig)};roomy.addEventListener('change',settle);
 const jpeg=s=>'data:image/jpeg;base64,'+s;let ready=null;
 const picture=d=>{const p=d.pic;ready=null;$('save').hidden=true;fig.hidden=!p;$('result').classList.toggle('pic',!!p);if(!p)return;
@@ -411,7 +412,7 @@ $('f').addEventListener('submit',async e=>{
   if(!auto){window.open('https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, please check my website: ${site}`),'_blank','noopener');return}
   go.disabled=true;msg.textContent='Checking. We also open your page like a phone does, so this can take 30 seconds.';
   try{const r=await fetch('/api/check?site='+encodeURIComponent(site)),d=await r.json();if(!r.ok)throw new Error(d.error||'The check failed. Please try again.');
-    $('host').textContent=d.host;$('share').textContent='Share this result';$('list').replaceChildren(...d.findings.map(f=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=word[f.level];b.className=f.level;const t=document.createElement('span');t.textContent=f.say;if(guide[f.id]&&(f.level==='bad'||f.level==='warn')){const g=document.createElement('a');[g.href,g.textContent]=guide[f.id];g.target='_blank';t.append(' ',g)}li.append(b,t);return li}));picture(d);
+    $('result').append(fig);$('host').textContent=d.host;$('share').textContent='Share this result';$('list').replaceChildren(...d.findings.map(f=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=word[f.level];b.className=f.level;const t=document.createElement('span');t.textContent=f.say;if(guide[f.id]&&(f.level==='bad'||f.level==='warn')){const g=document.createElement('a');[g.href,g.textContent]=guide[f.id];g.target='_blank';t.append(' ',g)}li.append(b,t);return li}));picture(d);
     const ok=d.verdict==='open',ask=$('ask');ask.textContent=ok?'See the full test, ₹999':'Ask me on WhatsApp';if(ok){ask.href='#test';ask.removeAttribute('target')}else{ask.target='_blank';ask.href='https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, Ewoosh checked ${d.host} and said: ${d.findings[0].say} Please have a look.`)}
     const n=l=>d.findings.filter(f=>f.level===l).length,k=n('bad')+n('warn');$('sum').textContent=ok?(n('tip')?'No fault found on your home page. A few ideas are below.':'No fault found on your home page.'):k?(k===1?'One thing to fix on your home page.':`${k} things to fix on your home page.`):'We could not be sure this time.';
     const again=document.createElement('button');again.type='button';again.textContent='Show the result';again.onclick=()=>$('result').showModal();msg.replaceChildren(`Checked ${d.host}. `,again);$('result').showModal();$('list').scrollTop=0;
