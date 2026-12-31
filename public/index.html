@@ -78,6 +78,16 @@ input::placeholder{color:#c3d3d8;opacity:1}
 #list .bad{color:#b52a14}#list .warn{color:#8a4b00}#list .good{color:#0b6b3b}#list a{color:#0a5a73;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .rend{padding:18px 26px 22px}.rend .btn{width:100%;background:var(--ink);color:#fff}.rend small{display:block;font-size:15px;line-height:1.4;margin-top:12px;color:var(--soft)}
 @media(max-width:640px){#host{font-size:20px;padding-top:10px}.rtop{padding:14px 12px 0 20px}#sum{padding:2px 20px 12px;font-size:16px}#list{padding:0 20px}#list li{grid-template-columns:66px 1fr;gap:10px;font-size:16px}.rend{padding:14px 20px 18px}.rend small{font-size:14px;margin-top:10px}}
+/* the page on a phone, beside the answer or in the list: --p is the width of the screen in it, the others are parts of that width */
+#view{--p:min(190px,calc((100vw - 90px)/(1 + var(--b))));margin:0;display:grid;justify-items:center;gap:22px;padding:16px 0 8px;text-align:center}#view[hidden],#list .seen:empty{display:none}#list .seen{display:block;border:0;padding:0}
+.cell{position:relative;width:calc(var(--p)*(1 + var(--b)));height:calc(var(--p)*1.9847)}.cell>*{position:absolute;top:0;left:0}.cell img{height:100%}#shot{width:var(--p);border-radius:20px}
+#strip{left:var(--p)!important;width:calc(var(--p)*var(--b));opacity:.5;mask-image:linear-gradient(90deg,#000 60%,#0003)}
+.cell i{inset:-7px auto -7px -7px;width:calc(var(--p) + 14px);border:7px solid var(--ink);border-radius:27px;box-shadow:0 14px 34px #08212b38}
+.cell b{left:calc(var(--p)*var(--x) - 5px);top:calc(var(--p)*var(--y) - 4px);width:calc(var(--p)*var(--w) + 10px);height:calc(var(--p)*var(--h) + 8px);border:3px solid #ff4a2b;border-radius:7px;box-shadow:0 0 0 2px #fff}
+.live #result[open] .cell b{animation:spot 420ms var(--out) 450ms both}@keyframes spot{from{opacity:0;transform:scale(1.2)}}
+#view figcaption{font-size:15px;line-height:1.4;color:var(--soft);max-width:270px}#save{display:inline-block;padding:8px 0 4px;color:#0a5a73;font-weight:600;text-underline-offset:3px}#save[hidden]{display:none}
+@media(min-width:900px){#result.pic{width:fit-content;max-width:calc(100% - 28px)}#result.pic[open]{display:grid;grid-template:"v t" auto "v s" auto "v l" minmax(0,1fr) "v e" auto/auto minmax(0,540px)}.pic>.rtop{grid-area:t}.pic>#sum{grid-area:s}.pic>#list{grid-area:l}.pic>.rend{grid-area:e}
+.pic>#view{--p:min(236px,calc((100dvh - 210px)/1.9847));grid-area:v;align-content:center;padding:34px 34px 22px 38px;background:linear-gradient(170deg,#ffe3cd,#eef3f4 46%,#e2ecee)}}
 .heads{display:grid;max-width:660px}.live .heads>*{grid-area:1/1;transition:opacity 380ms ease 170ms,transform 600ms var(--out) 170ms}
 .live .heads>:last-child,.live .fixing .heads>:first-child{opacity:0;transform:translateY(16px);transition:opacity 160ms ease,transform 160ms ease}.live .fixing .heads>:first-child{transform:translateY(-16px)}.live .fixing .heads>:last-child{opacity:1;transform:none;transition:opacity 380ms ease 170ms,transform 600ms var(--out) 170ms}
 .parts{margin-top:clamp(20px,3.4vh,38px);max-width:500px}
@@ -219,6 +229,7 @@ footer{background:var(--ink);color:#d9e6ea;padding:28px var(--gut);font-size:16p
   <p id="sum"></p>
   <ul id="list"></ul>
   <div class="rend"><a class="btn" id="ask" target="_blank" rel="noopener">Ask me on WhatsApp</a><button class="btn calm" id="share" type="button">Share this result</button><small>This is an automatic look at your home page only. It can miss problems and it can be wrong. I confirm the fault myself before quoting.</small></div>
+  <figure id="view" hidden><div class="cell"><img id="strip" alt=""><img id="shot" alt=""><i></i><b id="spot"></b></div><figcaption><span id="cap"></span> <a id="save" hidden>Save as a picture</a></figcaption></figure>
 </dialog>
 <main>
 <section class="sec" id="test"><div class="wrap">
@@ -373,12 +384,34 @@ if(!still){const ro=new IntersectionObserver(es=>{for(const e of es)if(e.isInter
 const msg=$('msg'),go=$('go'),word={bad:'Problem',warn:'Fix soon',unknown:'Not sure',tip:'Idea',good:'Fine'},guide={hacked:['/hacked-website','How to check and clean it'],certificate:['/not-secure','How to fix it'],noindex:['/not-on-google','How to fix it']},auto=!location.hostname.endsWith('.github.io')&&location.protocol!=='file:';
 if(auto)msg.textContent='Takes up to 30 seconds. No sign-up.';
 const idle=msg.textContent;
+/* Their own page as a phone shows it. On a big screen it stands beside the answer, on a small one below the line about phones. */
+const fig=$('view'),roomy=matchMedia('(min-width:900px)'),settle=()=>{if(!fig.hidden)(roomy.matches?$('result'):$('list').querySelector('.seen')).append(fig)};roomy.addEventListener('change',settle);
+const jpeg=s=>'data:image/jpeg;base64,'+s;let ready=null;
+const picture=d=>{const p=d.pic;ready=null;$('save').hidden=true;fig.hidden=!p;$('result').classList.toggle('pic',!!p);if(!p)return;
+  const [x,y,w,h]=p.box||[0,0,0,0],li=document.createElement('li'),at=$('list').children[d.findings.findIndex(f=>f.id==='edge'||f.id==='phone')];li.className='seen';at?at.after(li):$('list').prepend(li);
+  for(const [k,v] of Object.entries({b:p.beyond,x,y,w:Math.min(w,393+p.beyond-x),h}))fig.style.setProperty('--'+k,v/393);
+  $('shot').src=jpeg(p.jpg);$('shot').alt=`${d.host} on a phone`+(p.box?'. A red frame marks what the edge of the screen cuts off.':'');$('strip').hidden=!p.side;if(p.side)$('strip').src=jpeg(p.side);$('spot').hidden=!p.box;
+  $('cap').textContent='Your page on a phone, just now.'+(p.side?' The pale part is off the screen.':'');settle();
+  sheet(d).then(b=>{if($('host').textContent!==d.host)return;const name=d.host+'-on-a-phone.jpg',s=$('save');ready=new File([b],name,{type:'image/jpeg'});if(s.href)URL.revokeObjectURL(s.href);s.href=URL.createObjectURL(b);s.download=name;s.hidden=thumb&&!!navigator.canShare?.({files:[ready]})}).catch(()=>{})};
+/* The answer as one picture, for whoever looks after the website. It is drawn in advance, because a phone shares only right after a tap. */
+const thumb=matchMedia('(pointer:coarse)').matches,image=s=>new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=s});
+const sheet=async d=>{const p=d.pic,c=document.createElement('canvas'),x=c.getContext('2d'),W=c.width=1080,H=c.height=1350,F='"Anek Latin",sans-serif',[a,b]=await Promise.all([image(jpeg(p.jpg)),p.side&&image(jpeg(p.side)),document.fonts.load('600 60px "Anek Latin"')]);
+  const g=x.createLinearGradient(0,0,300,H);g.addColorStop(0,'#ffdcc2');g.addColorStop(.45,'#eef3f4');g.addColorStop(1,'#dce8eb');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const bad=d.findings.filter(f=>f.level==='bad'||f.level==='warn'),one=bad.find(f=>f.id==='edge')||bad[0],text=(one?one.say:d.verdict==='open'?'No fault found on the home page.':'We could not be sure this time.')+(bad.length>1?` And ${bad.length-1} more to fix.`:'');
+  let n=66;do x.font=`600 ${n}px ${F}`;while(x.measureText(d.host).width>W-160&&(n-=3)>26);x.fillStyle='#08212b';x.fillText(d.host,80,128);
+  x.font=`400 41px ${F}`;x.fillStyle='#2c4650';let row='',top=196;for(const w of text.split(' ')){if(row&&x.measureText(row+' '+w).width>W-160){x.fillText(row,80,top);top+=52;row=w}else row+=(row?' ':'')+w}x.fillText(row,80,top);top+=66;
+  const k=(H-top-150)/780,w=393*k,s=p.beyond*k,X=(W-w-s)/2;if(b){x.globalAlpha=.5;x.drawImage(b,X+w,top,s,780*k);x.globalAlpha=1}
+  x.save();x.beginPath();x.roundRect(X,top,w,780*k,36);x.clip();x.drawImage(a,X,top,w,780*k);x.restore();x.lineWidth=14;x.strokeStyle='#08212b';x.beginPath();x.roundRect(X-7,top-7,w+14,780*k+14,44);x.stroke();
+  if(p.box){const [l,t,q,h]=p.box,r=()=>{x.beginPath();x.roundRect(X+l*k-9,top+t*k-8,Math.min(q,393+p.beyond-l)*k+18,h*k+16,12);x.stroke()};x.lineWidth=13;x.strokeStyle='#fff';r();x.lineWidth=6;x.strokeStyle='#ff4a2b';r()}
+  x.save();x.translate(68,H-92);x.scale(1.1,1.1);x.translate(-8,-16);x.fillStyle='#ff9d5c';x.fill(new Path2D('M16 36a16 16 0 0 1 32 0z'));x.lineWidth=3.6;x.lineCap='round';x.strokeStyle='#08212b';x.stroke(new Path2D('M10 42h44M19 49h26M27 56h10'));x.restore();
+  x.font=`600 34px ${F}`;x.fillStyle='#08212b';x.fillText('Checked free at ewoosh.site',140,H-54);x.font=`400 30px ${F}`;x.fillStyle='#48606a';x.textAlign='right';x.fillText(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),W-80,H-54);
+  return new Promise((y,n)=>c.toBlob(b=>b?y(b):n(),'image/jpeg',.9))};
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();const site=$('site').value.trim();if(!site){$('site').value='';$('site').reportValidity();return}
   if(!auto){window.open('https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, please check my website: ${site}`),'_blank','noopener');return}
   go.disabled=true;msg.textContent='Checking. We also open your page like a phone does, so this can take 30 seconds.';
   try{const r=await fetch('/api/check?site='+encodeURIComponent(site)),d=await r.json();if(!r.ok)throw new Error(d.error||'The check failed. Please try again.');
-    $('host').textContent=d.host;$('share').textContent='Share this result';$('list').replaceChildren(...d.findings.map(f=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=word[f.level];b.className=f.level;const t=document.createElement('span');t.textContent=f.say;if(guide[f.id]&&(f.level==='bad'||f.level==='warn')){const g=document.createElement('a');[g.href,g.textContent]=guide[f.id];g.target='_blank';t.append(' ',g)}li.append(b,t);return li}));
+    $('host').textContent=d.host;$('share').textContent='Share this result';$('list').replaceChildren(...d.findings.map(f=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=word[f.level];b.className=f.level;const t=document.createElement('span');t.textContent=f.say;if(guide[f.id]&&(f.level==='bad'||f.level==='warn')){const g=document.createElement('a');[g.href,g.textContent]=guide[f.id];g.target='_blank';t.append(' ',g)}li.append(b,t);return li}));picture(d);
     const ok=d.verdict==='open',ask=$('ask');ask.textContent=ok?'See the full test, ₹999':'Ask me on WhatsApp';if(ok){ask.href='#test';ask.removeAttribute('target')}else{ask.target='_blank';ask.href='https://wa.me/917018805887?text='+encodeURIComponent(`Hello Sumit, Ewoosh checked ${d.host} and said: ${d.findings[0].say} Please have a look.`)}
     const n=l=>d.findings.filter(f=>f.level===l).length,k=n('bad')+n('warn');$('sum').textContent=ok?(n('tip')?'No fault found on your home page. A few ideas are below.':'No fault found on your home page.'):k?(k===1?'One thing to fix on your home page.':`${k} things to fix on your home page.`):'We could not be sure this time.';
     const again=document.createElement('button');again.type='button';again.textContent='Show the result';again.onclick=()=>$('result').showModal();msg.replaceChildren(`Checked ${d.host}. `,again);$('result').showModal();$('list').scrollTop=0;
@@ -387,7 +420,7 @@ $('f').addEventListener('submit',async e=>{
 });
 // The shared link holds only the address. Whoever opens it gets a fresh check.
 $('share').onclick=async()=>{const url='https://ewoosh.site/?site='+encodeURIComponent($('host').textContent),b=$('share');
-  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({title:'Website check: '+$('host').textContent,url});else{await navigator.clipboard.writeText(url);b.textContent='Link copied'}}
+  try{if(navigator.share&&thumb)await navigator.share(ready&&navigator.canShare?.({files:[ready]})?{files:[ready],text:`${$('host').textContent} on a phone. The whole check: ${url}`}:{title:'Website check: '+$('host').textContent,url});else{await navigator.clipboard.writeText(url);b.textContent='Link copied'}}
   catch(x){if(x.name!=='AbortError')b.textContent='Could not share. Copy the address: '+url}};
 $('shut').onclick=()=>$('result').close();$('result').addEventListener('click',e=>{if(e.target===$('result'))$('result').close()});$('ask').addEventListener('click',()=>{if($('ask').hash==='#test')$('result').close()});
 $('site').addEventListener('input',()=>{if(!go.disabled&&msg.textContent!==idle)msg.textContent=idle});

@@ -63,7 +63,7 @@ export async function check(raw, { own = '', get = fetch, send = dial, eyes = nu
     const line = SAY[await quantum(page.url.hostname, send) ?? (await atCloudflare(page.ips, get) ? 'edge' : '')]; if (line) findings.splice(line[0] === 'good' ? findings.findIndex((f) => f.id === 'certificate') + 1 : findings.length, 0, { level: line[0], id: 'quantum', say: line[1] });
   }
   const rank = { bad: 0, warn: 1, unknown: 2, tip: 3, good: 4 }; findings.sort((a, b) => rank[a.level] - rank[b.level]); const has = (l) => findings.some((f) => f.level === l);
-  return { host, verdict: has('bad') ? 'shut' : findings.some((f) => f.level === 'unknown' && f.id !== 'phone') ? 'unsure' : has('warn') ? 'warn' : 'open', findings };
+  return { host, verdict: has('bad') ? 'shut' : findings.some((f) => f.level === 'unknown' && f.id !== 'phone') ? 'unsure' : has('warn') ? 'warn' : 'open', findings, ...(phone?.pic && { pic: phone.pic }) };
 }
 
 // Dragged sideways by a few pixels is nothing a visitor notices.
@@ -72,7 +72,7 @@ export function edge(phone, set) {
   const { by, cut } = phone;
   const of = cut.some((x) => x.words) ? cut.filter((x) => x.words) : cut, { name } = of.find((x) => x.name.length > 2 && x.name.length <= 40) ?? of.find((x) => x.name) ?? { name: '' };
   if (by > 8 && of.length) return [{ level: 'warn', id: 'edge', say: `On a phone, the edge of the screen cuts off ${of[0].words ? 'words' : 'a button'}${name ? `, for example "${name.slice(0, 40)}"` : ''}.` }];
-  if (by > 8) return [{ level: 'tip', id: 'edge', say: 'On a phone, the page can be dragged sideways and shows an empty strip. Nothing is cut off, but it looks unfinished.' }];
+  if (by > 8) return [{ level: 'tip', id: 'edge', say: 'On a phone, the page can be dragged sideways and shows an empty strip. No words are cut off, but it looks unfinished.' }];
   return set?.level === 'good' ? [{ level: 'good', id: 'phone', say: 'The page fits the screen of a phone.' }] : [];
 }
 

@@ -33,11 +33,30 @@ export async function seen(browser, url, whole = true) {
     const cut = by === null || by <= 8 ? [] : await page.evaluate(() => {
       const W = visualViewport.width, out = [], shown = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }), short = (s) => s.replace(/\s+/g, ' ').trim();
       const over = (r, e) => { let { left, right } = r; for (let q = e; q && q !== document.body; q = q.parentElement) if (getComputedStyle(q).overflowX !== 'visible') { const b = q.getBoundingClientRect(); left = Math.max(left, b.left); right = Math.min(right, b.right); } return right > left && right > W + 3; };
+      // A button counts by what is drawn there: its colour, its frame or a picture in it. The box of a link is often far wider than anything a visitor sees.
+      const clear = (c) => /^transparent$|^rgba\(.*, 0\)$|\/ 0\)$/.test(c), drawn = (e) => { const s = getComputedStyle(e); return !clear(s.backgroundColor) || s.backgroundImage !== 'none' || (parseFloat(s.borderRightWidth) > 0 && !clear(s.borderRightColor)) || [...e.querySelectorAll('img,svg,canvas,video')].some((x) => shown(x) && over(x.getBoundingClientRect(), x.parentElement)); };
       const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), box = document.createRange();
-      for (let t; (t = walk.nextNode());) { const s = short(t.textContent), e = t.parentElement; if (s.length < 2 || !e || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(e.tagName) || !shown(e)) continue; box.selectNodeContents(t); if ([...box.getClientRects()].some((r) => r.width > 1 && r.height > 1 && over(r, e))) out.push({ words: true, name: s }); }
-      for (const e of document.body.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[role=button]')) { const r = e.getBoundingClientRect(); if (r.width >= 8 && r.height >= 8 && shown(e) && over(r, e.parentElement)) out.push({ words: false, name: short(e.innerText || e.getAttribute('aria-label') || e.placeholder || e.title || '') }); }
-      return out.slice(0, 20).map((x) => ({ ...x, name: x.name.slice(0, 80) }));
+      for (let t; (t = walk.nextNode());) { const s = short(t.textContent), e = t.parentElement; if (s.length < 2 || !e || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(e.tagName) || !shown(e)) continue; box.selectNodeContents(t); const r = [...box.getClientRects()].find((r) => r.width > 1 && r.height > 1 && over(r, e)); if (r) out.push({ words: true, name: s, at: t, half: r.left < W - 4 }); }
+      for (const e of document.body.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[role=button]')) { const r = e.getBoundingClientRect(); if (r.width >= 8 && r.height >= 8 && shown(e) && over(r, e.parentElement) && drawn(e)) out.push({ words: false, name: short(e.innerText || e.getAttribute('aria-label') || e.placeholder || e.title || ''), at: e, half: r.left < W - 4 }); }
+      // The one that the answer will name comes first, best one of which half can still be seen. The picture is taken where it stands.
+      const of = out.some((x) => x.words) ? out.filter((x) => x.words) : out, good = of.filter((x) => x.name.length > 2 && x.name.length <= 40 && /^[\p{L}\p{N}]/u.test(x.name)), one = good.find((x) => x.half) ?? good[0] ?? of.find((x) => x.name) ?? of[0]; window.__cut = one?.at;
+      return [...new Set([one, ...out])].filter(Boolean).slice(0, 20).map((x) => ({ words: x.words, name: x.name.slice(0, 80) }));
     });
+    // Two pictures, both of exactly what a phone shows. The first: the top of the page, or the place where the edge cuts something off.
+    // The second, if the page can be dragged sideways: the strip that comes into view then. A page that cannot be pictured in time is no reason to lose the rest.
+    const pic = by === null ? null : await (async () => {
+      const take = async (clip) => (await page.screenshot({ type: 'jpeg', quality: 60, timeout: 5000, ...(clip && { clip }) })).toString('base64');
+      const box = await page.evaluate(async () => {
+        const at = window.__cut, v = visualViewport, range = document.createRange(), where = () => { if (at.nodeType === 1) return at.getBoundingClientRect(); range.selectNodeContents(at); const all = [...range.getClientRects()]; return all.find((r) => r.right > v.width + 3 && r.left < v.width - 4) ?? all.reduce((a, b) => (b.right > a.right ? b : a)); };
+        // Moves the screen just as far as needed to see a point of the page, like a finger does. What is fixed to the screen moves along rightly only this way.
+        window.__show = (x, y) => { const e = document.createElement('i'); e.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:1px;height:1px`; document.documentElement.append(e); e.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }); e.remove(); };
+        scrollTo({ left: 0, top: at ? Math.max(0, scrollY + where().top - 280) : 0, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 400)); if (!at?.isConnected) return null;
+        if (where().bottom > v.offsetTop + v.height) window.__show(0, scrollY + where().bottom + 8);
+        const b = where(); return b.width ? [b.left - v.offsetLeft, b.top - v.offsetTop, b.width, b.height].map(Math.round) : null;
+      });
+      const jpg = await take(), beyond = by > 8 ? await page.evaluate((to) => { const from = visualViewport.pageLeft; window.__show(392 + to, visualViewport.pageTop + 390); return Math.round(visualViewport.pageLeft - from); }, Math.min(by, 200)) : 0;
+      return { jpg, box, beyond, side: beyond > 0 ? await take({ x: 393 - beyond, y: 0, width: beyond, height: 780 }) : '' };
+    })().catch(() => null);
     // Does it ask for an email address or phone number without one word about what happens to it? Every hint counts, hidden or not,
     // and so does any link behind which such a word may stand. Rather silent than unfair, so other languages than English are left out.
     const silent = await page.evaluate(() => {
@@ -54,7 +73,7 @@ export async function seen(browser, url, whole = true) {
     });
     // The finished page without its programs, drawings and styles, and only if it is needed: words, links and details are read from it.
     const { words, html } = await page.evaluate((whole) => { const words = document.body?.innerText.trim().length ?? 0; if (!whole) return { words, html: '' }; const d = document.documentElement.cloneNode(true); d.querySelectorAll('script:not([type="application/ld+json"]),style,svg,noscript,template,iframe').forEach((e) => e.remove()); return { words, html: d.outerHTML.slice(0, 400_000) }; }, whole);
-    return { by, cut, silent, words, html };
+    return { by, cut, pic, silent, words, html };
   } catch (e) { return { no: String(e?.message).split('\n')[0].slice(0, 80) }; } finally {
     // Others may still be looking at their pages in this browser. Only the last one closes it.
     try { await c?.close(); const all = await (await browser.newBrowserCDPSession()).send('Target.getTargets'); if (all.targetInfos.filter((t) => t.type === 'page').length < 2) await browser.close(); } catch { await browser.close().catch(() => {}); }
