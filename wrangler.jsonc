@@ -9,6 +9,8 @@
   // look.js sends one of its functions to the browser as text. With kept names the text would call a helper that is missing there.
   "keep_names": false,
   "browser": { "binding": "BROWSER" },
+  // The queue in front of that browser is a program of its own (eyes.js, eyes.jsonc): a website that contains such an object gets no private preview address.
+  "durable_objects": { "bindings": [{ "name": "EYES", "class_name": "Eyes", "script_name": "ewoosh-eyes" }] },
   "workers_dev": true,
   "observability": { "enabled": false }
 }

@@ -1,0 +1,15 @@
+{
+  // The queue in front of the browser. It has no address: only the website (wrangler.jsonc, script_name) can call it.
+  // Publish it before the website whenever eyes.js or look.js has changed: npx wrangler deploy -c eyes.jsonc
+  "name": "ewoosh-eyes",
+  "main": "eyes.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "keep_names": false,
+  "browser": { "binding": "BROWSER" },
+  "durable_objects": { "bindings": [{ "name": "EYES", "class_name": "Eyes" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Eyes"] }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false }
+}

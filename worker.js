@@ -41,7 +41,7 @@ async function visit(start, own, get, wait = 20_000) {
 const SHUT = { private: 'That address points inside a private network, so visitors cannot reach it.', nodomain: 'This address does not exist. The domain may have expired, or there is a spelling mistake.', noaddress: 'The domain exists but is not connected to any website.' };
 const UNSURE = { ourside: 'We could not look up this address just now. This says nothing about your site. Please try again.', loop: 'The website kept sending our checker from page to page. Please open it yourself to see if visitors get through.', redirect: 'The website sends visitors to an address we cannot follow. Please open it yourself.', timeout: 'The website did not answer us in time. It may be down or very slow, or it may turn away automatic checks like ours. Please open it yourself to see.', connect: 'We could not connect to the website. It may be down, or it may turn away automatic checks like ours. Please open it yourself to see.' };
 
-export async function check(raw, { own = '', get = fetch, send = dial, eyes = null } = {}) {
+export async function check(raw, { own = '', get = fetch, send = dial, eyes = null, queue = null } = {}) {
   const host = parseHost(raw); if (mine(host, own)) throw new BadInput('That is this website. Type the address of yours.');
   const attempt = async (h) => { try { return { ...(await visit(`https://${h}/`, own, get)), startedSecure: true }; } catch (e) { if (!['certificate', 'connect', 'timeout'].includes(e.kind)) throw e; let p; try { p = await visit(`http://${h}/`, own, get, e.kind === 'timeout' ? 8000 : 20_000); } catch (e2) { throw e2.kind && e2.kind !== 'certificate' ? e2 : e; } return { ...p, startedSecure: false, badCert: e.kind === 'certificate' }; } };
   let page, first; try { page = await attempt(host); } catch (e) { first = e; }
@@ -51,12 +51,12 @@ export async function check(raw, { own = '', get = fetch, send = dial, eyes = nu
   if (page.ms > 4000 && page.status < 400) try { page.ms = Math.min(page.ms, (await visit(page.url.href, own, get)).ms); } catch { /* keep the first time */ }
   let findings = judge(page); const opens = findings.find((f) => f.id === 'opens'), html = opens?.level === 'good' && /html/i.test(page.type) && page.body.length > 200;
   // Seen like a phone shows it. If the website sent only an empty frame, the finished page is judged in its place.
-  const sent = page.body, empty = html && frame(page), phone = html ? await look(page.url.href, eyes, empty) : null, whole = empty ? phone?.html : sent; if (empty && phone) { page.looked = true; if (phone.words >= 60) page.body = whole; findings = judge(page); }
+  const sent = page.body, empty = html && frame(page), tell = {}, phone = html ? await look(page.url.href, eyes, empty, { queue, tell }) : null, whole = empty ? phone?.html : sent; if (empty && phone) { page.looked = true; if (phone.words >= 60) page.body = whole; findings = judge(page); }
   if (page.badCert) findings = findings.filter((f) => f.id !== 'certificate').concat({ level: 'warn', id: 'certificate', say: 'The security certificate is not accepted. Many visitors will see a warning page before your website.' });
   if (page.only) findings.push({ level: 'warn', id: 'www', say: `${host} does not work, only ${page.only} does. People who type the other one see an error.` });
   // What Google shows is known only from the finished page. If nobody could look at it, nothing is said about that.
   const read = whole && html ? more(whole, { cut: page.cut || whole.length >= 400_000, host: page.url.hostname }) : []; if (html) findings.push(...read, ...shared(sent, { cut: page.cut, named: read.some((f) => f.id === 'title') }));
-  if (html && eyes && !findings.some((f) => f.id === 'frame')) findings = findings.filter((f) => f.id !== 'phone' || f.level !== 'good').concat(edge(phone, findings.find((f) => f.id === 'phone')));
+  if (html && eyes && !findings.some((f) => f.id === 'frame')) findings = findings.filter((f) => f.id !== 'phone' || f.level !== 'good').concat(edge(phone, findings.find((f) => f.id === 'phone'), tell.day));
   if (phone?.silent) findings.push({ level: 'tip', id: 'privacy', say: 'Your page asks for an email address or phone number, but we saw no word about what happens to it. Say it in one sentence beside the form.' });
   // The year is read only from the finished page: many pages fill it in by themselves.
   const old = phone?.foot && oldYear(phone.foot); if (old) findings.push(old);
@@ -68,8 +68,11 @@ export async function check(raw, { own = '', get = fetch, send = dial, eyes = nu
   return { host, verdict: has('bad') ? 'shut' : findings.some((f) => f.level === 'unknown' && f.id !== 'phone') ? 'unsure' : has('warn') ? 'warn' : 'open', findings, ...(phone?.pic && { pic: phone.pic }) };
 }
 
+// Our browser time starts fresh at midnight, UTC.
+const tomorrow = (now = Date.now()) => { const h = Math.ceil((864e5 - now % 864e5) / 36e5); return h < 2 ? 'an hour' : `${h} hours`; };
 // Dragged sideways by a few pixels is nothing a visitor notices.
-export function edge(phone, set) {
+export function edge(phone, set, day) {
+  if (!phone && day) return [{ level: 'unknown', id: 'phone', say: `Our free phone browser is used up for today. It is back in about ${tomorrow()}. Until then, please look at your page on your own phone.` }];
   if (!phone || phone.by === null) return [{ level: 'unknown', id: 'phone', say: 'We could not open your page like a phone does just now. Please look at it on your own phone.' }];
   const { by, cut } = phone;
   const of = cut.some((x) => x.words) ? cut.filter((x) => x.words) : cut, { name } = of.find((x) => x.name.length > 2 && x.name.length <= 40) ?? of.find((x) => x.name) ?? { name: '' };
@@ -85,7 +88,8 @@ export default {
     const who = req.headers.get('cf-connecting-ip') ?? 'local'; const room = env.LIMIT ? await env.LIMIT.limit({ key: who }).catch(() => ({ success: true })) : { success: true }; if (!room.success) return say(429, { error: 'Too many checks just now. Please try again in a minute.' }, { 'retry-after': '60' });
     try {
       const host = parseHost(url.searchParams.get('site')), key = new Request(`https://cache.local/check/${host}`), old = await caches.default.match(key).catch(() => null); if (old) return say(200, await old.json());
-      const r = await check(host, { own: url.hostname, eyes: env.BROWSER }); if (!r.findings.some((f) => f.level === 'unknown')) ctx.waitUntil(caches.default.put(key, new Response(JSON.stringify(r), { headers: { 'cache-control': 'max-age=60' } })).catch(() => {})); return say(200, r);
+      const queue = env.EYES && ((job) => env.EYES.get(env.EYES.idFromName('phone')).fetch('https://eyes/', { method: 'POST', body: JSON.stringify(job) }).then((r) => r.json()));
+      const r = await check(host, { own: url.hostname, eyes: env.BROWSER, queue }); if (!r.findings.some((f) => f.level === 'unknown')) ctx.waitUntil(caches.default.put(key, new Response(JSON.stringify(r), { headers: { 'cache-control': 'max-age=60' } })).catch(() => {})); return say(200, r);
     } catch (e) { if (e instanceof BadInput) return say(400, { error: e.message }); console.error('check failed:', e?.name); return say(500, { error: 'The check failed on our side. Please try again.' }); }
   },
 };

@@ -8,7 +8,7 @@ import { WALL } from './check.js';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Runs beside the browser at Cloudflare, not in this worker, so it may use nothing from outside itself.
-export async function seen(browser, url, whole = true, wall = null) {
+export async function seen(browser, url, whole = true, wall = null, stay = false) {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), bare = (u) => new URL(u).hostname.replace(/^www\./, '');
   let c; try {
     c = await browser.newContext({ viewport: { width: 393, height: 780 }, isMobile: true, hasTouch: true, locale: 'en-US', serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Mobile Safari/537.36 Ewoosh-check/1.0 (+https://ewoosh.site/)' });
@@ -17,13 +17,19 @@ export async function seen(browser, url, whole = true, wall = null) {
     // When a second check joins this browser, the phone's size is lost without a word, and every page would seem to fit. So the page itself keeps watch.
     await c.addInitScript(() => { if (top !== window) return; const look = () => { if (screen.width !== 393) window.__resized = true; }; look(); setInterval(look, 40); });
     const page = await c.newPage(); page.on('dialog', (d) => d.dismiss().catch(() => {}));
+    const asked = new Map(); page.on('request', (r) => { if (/^(xhr|fetch)$/.test(r.resourceType())) asked.set(r, Date.now()); }); for (const e of ['requestfinished', 'requestfailed']) page.on(e, (r) => asked.delete(r));
     const a = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 12_000 }); if (!a || a.status() >= 400) return { no: `status ${a?.status()}` };
     await page.waitForLoadState('load', { timeout: 5000 }).catch(() => {});
-    // The words arrive in steps. The page is ready when no new ones have come for a second, at the latest after seven.
-    for (let n = -1, same = 0, end = Date.now() + 7000; same < 3 && Date.now() < end; await wait(350)) { const now = await page.evaluate(() => document.body?.innerText.trim().length ?? 0).catch(() => 0); same = now && now === n ? same + 1 : 0; n = now; }
+    // The words arrive in steps, some only when a visitor scrolls down, some only when the page's own server has answered (asked). The page is ready when
+    // it has been scrolled, waits for nothing and has shown no new words for a second, at the latest after seven.
+    let rolled = false; const roll = async () => { await page.evaluate(async () => { for (let y = 0; y < Math.min(document.body.scrollHeight, 8000); y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 80)); } scrollTo(0, 0); await new Promise((r) => setTimeout(r, 400)); }).catch(() => {}); rolled = true; }; let way;
+    for (let n = -1, same = 0, end = Date.now() + 7000; Date.now() < end; await wait(350)) {
+      const now = await page.evaluate(() => document.body?.innerText.trim().length ?? 0).catch(() => 0); if (now) way ??= roll(); same = now && now === n ? same + 1 : 0; n = now;
+      if (same >= 3 && rolled && ![...asked.values()].some((t) => Date.now() - t < 4000)) break;
+    }
     if (bare(page.url()) !== bare(url)) return { no: 'went elsewhere' };
     const first = await page.evaluate(() => ({ title: document.title, text: document.body?.innerText.trim() ?? '' })); if (wall && first.text.length < 1000 && wall.test(`${first.title}\n${first.text.slice(0, 600)}`)) return { no: 'turned away' };
-    await page.evaluate(async () => { for (let y = 0; y < Math.min(document.body.scrollHeight, 8000); y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 80)); } scrollTo(0, 0); await new Promise((r) => setTimeout(r, 400)); });
+    await (way ?? roll());
     // The system letters of this browser are up to a quarter wider than those of a phone, so words would seem to stick out. An Android phone shows Roboto there, and so do we.
     await page.evaluate(async () => { for (const e of document.querySelectorAll('body,body *')) { const f = getComputedStyle(e).fontFamily; if (/\bsystem-ui\b/.test(f)) e.style.setProperty('font-family', f.replace(/\bsystem-ui\b/g, 'Roboto'), 'important'); } await document.fonts.ready; });
     // How far can a finger drag the page sideways? Measured twice, because something may still be moving in.
@@ -77,22 +83,26 @@ export async function seen(browser, url, whole = true, wall = null) {
     const { words, foot, html } = await page.evaluate((whole) => { const all = document.body?.innerText ?? '', words = all.trim().length, foot = (all.match(/[^\n]{0,20}(?:©|\(c\)|copyright)[^\n]{0,80}/gi) ?? []).slice(-8).join('\n'); if (!whole) return { words, foot, html: '' }; const d = document.documentElement.cloneNode(true); d.querySelectorAll('script:not([type="application/ld+json"]),style,svg,noscript,template,iframe').forEach((e) => e.remove()); return { words, foot, html: d.outerHTML.slice(0, 400_000) }; }, whole);
     return { by, cut, pic, silent, words, foot, html };
   } catch (e) { return { no: String(e?.message).split('\n')[0].slice(0, 80) }; } finally {
-    // Others may still be looking at their pages in this browser. Only the last one closes it.
-    try { await c?.close(); const all = await (await browser.newBrowserCDPSession()).send('Target.getTargets'); if (all.targetInfos.filter((t) => t.type === 'page').length < 2) await browser.close(); } catch { await browser.close().catch(() => {}); }
+    // Others may still be looking at their pages in this browser. Only the last one closes it, unless the queue (eyes.js) looks after that.
+    try { await c?.close(); if (!stay) { const all = await (await browser.newBrowserCDPSession()).send('Target.getTargets'); if (all.targetInfos.filter((t) => t.type === 'page').length < 2) await browser.close(); } } catch { await browser.close().catch(() => {}); }
   }
 }
 
-// Cloudflare lends one new browser every 20 seconds and 600 seconds a day. So whoever comes while one is open shares it.
-// The words of a shared page are right, but its phone size is not: by is null then, and the check says that it did not see the page on a phone.
-// Near the end of the day only pages that cannot be read without a browser (must) still get one.
-// Gives null when there was no browser for us or the website turned it away. The check then says what it could not see.
-export async function look(url, eyes, must = false) {
-  if (!eyes?.script) return null; const no = (why) => { console.warn('not seen:', why); return null; };
-  const code = `async ({ browser }) => (${seen})(browser, ${JSON.stringify(url)}, ${must}, ${WALL})`, end = Date.now() + (must ? 20_000 : 5000);
+// What runs at Cloudflare: one page or several side by side, each on a phone of its own. A slow page does not hold up the others for long.
+export const program = (jobs, stay = true) => `async ({ browser }) => { const seen = ${seen}, late = () => new Promise((r) => setTimeout(() => r({ no: 'slow' }), ${jobs.length > 1 ? 16_000 : 35_000})); return Promise.all(${JSON.stringify(jobs.map((j) => [j.url, !!j.must]))}.map(([url, must]) => Promise.race([seen(browser, url, must, ${WALL}, ${stay}), late()]))); }`;
+
+// Gives null when there was no browser for us or the website turned it away. The check then says what it could not see. tell.day: used up until tomorrow.
+export async function look(url, eyes, must = false, { queue = null, tell = {} } = {}) {
+  if (!eyes?.script) return null; const no = (why) => { if (why === 'day') tell.day = true; console.warn('not seen:', why); return null; };
+  // Everybody goes through one queue (eyes.js), which has the reasons for it.
+  if (queue) try { const got = await Promise.race([queue({ url, must }), wait(75_000).then(() => ({ no: 'no answer from the queue' }))]); return got.no === undefined ? got : no(got.no); } catch (e) { console.warn('no queue:', e?.message); }
+  // Only if the queue does not answer: a browser for this page alone, or the one that is open already. The words of a shared page are right, but its phone size
+  // is not: by is null then, and the check says that it did not see the page on a phone.
+  const code = `async (a) => (await (${program([{ url, must }], false)})(a))[0]`, end = Date.now() + (must ? 20_000 : 5000);
   try {
     for (;;) {
       const now = await eyes.limits(), open = now.activeSessions.map((s) => s.sessionId ?? s.id ?? s), mine = open[Math.floor(Math.random() * open.length)];
-      if (now.usedBrowserTimeSeconds > (must ? 595 : 450)) return no('used up for today');
+      if (now.usedBrowserTimeSeconds > (must ? 595 : 450)) return no('day');
       if (mine || now.allowedBrowserAcquisitions > 0) {
         const r = await eyes.script(code, { library: 'playwright', timeout: 40_000, ...(mine ? { sessionId: mine } : { keepAlive: 10_000 }) }), got = r.ok ? (await r.json()).result : null;
         if (got && got.no === undefined) return got;
